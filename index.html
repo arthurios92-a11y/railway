@@ -2,111 +2,325 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>ЖД Навигатор</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,sans-serif;background:#0a0e14;color:#fff;padding:20px;min-height:100vh}
-h1{font-size:22px;margin-bottom:20px}
-.speed{font-size:70px;font-weight:800;color:#00ff88;text-align:center;font-family:monospace;margin:20px 0}
-.unit{text-align:center;color:#888;margin-bottom:20px}
-.next{background:#1a2332;border-radius:16px;padding:20px;margin-bottom:20px;border-left:6px solid #00aaff}
-.next .name{font-size:22px;font-weight:700;margin-bottom:8px}
-.next .dist{font-size:32px;color:#00ff88;font-weight:800;font-family:monospace}
-.next .desc{font-size:14px;color:#888;margin-top:8px}
-button{width:100%;padding:18px;border:none;border-radius:12px;font-size:18px;font-weight:700;color:#fff;background:#00aaff;margin-bottom:10px;cursor:pointer}
+body{font-family:-apple-system,sans-serif;background:#0a0e14;color:#fff;overflow:hidden;height:100vh}
+#map{width:100%;height:100vh;z-index:1}
+.panel{position:fixed;top:0;left:0;right:0;background:rgba(10,14,20,0.95);padding:15px;z-index:1000;backdrop-filter:blur(10px);border-bottom:1px solid #1a2332}
+.speed{font-size:48px;font-weight:800;color:#00ff88;text-align:center;font-family:monospace}
+.speed-label{text-align:center;color:#888;font-size:12px;margin-top:-5px}
+.next{background:#1a2332;border-radius:12px;padding:12px;margin-top:10px;border-left:4px solid #00aaff}
+.next .name{font-size:18px;font-weight:700}
+.next .dist{font-size:24px;color:#00ff88;font-weight:800;font-family:monospace}
+.next .desc{font-size:12px;color:#888}
+.controls{position:fixed;bottom:20px;left:15px;right:15px;z-index:1000;display:flex;gap:10px}
+button{flex:1;padding:16px;border:none;border-radius:12px;font-size:16px;font-weight:700;color:#fff;cursor:pointer}
+.btn-start{background:#00aaff}
+.btn-stop{background:#ff3b3b}
 button:active{transform:scale(0.97)}
-.log{background:#000;border-radius:12px;padding:15px;font-family:monospace;font-size:12px;max-height:250px;overflow-y:auto;margin-top:20px}
-.log div{margin-bottom:4px}
-.ok{color:#00ff88}.err{color:#ff3b3b}.info{color:#00aaff}
+.legend{position:fixed;bottom:100px;right:15px;background:rgba(10,14,20,0.9);padding:10px;border-radius:8px;font-size:11px;z-index:1000;backdrop-filter:blur(10px)}
+.legend-item{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.legend-dot{width:10px;height:10px;border-radius:50%}
 </style>
 </head>
 <body>
-<h1>🚂 ЖД Навигатор</h1>
+<div id="map"></div>
+
+<div class="panel">
 <div class="speed" id="speed">0</div>
-<div class="unit">км/ч</div>
+<div class="speed-label">км/ч</div>
 <div class="next">
 <div class="name" id="pname">Нажмите старт</div>
 <div class="dist" id="pdist">--- м</div>
 <div class="desc" id="pdesc"></div>
 </div>
-<button id="startBtn">▶ НАЧАТЬ ПОЕЗДКУ</button>
-<button id="stopBtn" style="display:none;background:#ff3b3b">⏹ ОСТАНОВИТЬ</button>
-<div class="log" id="log"></div>
-<script>
-function log(m,c){var d=document.createElement('div');d.className=c||'info';d.textContent='['+new Date().toLocaleTimeString()+'] '+m;document.getElementById('log').appendChild(d);document.getElementById('log').scrollTop=99999;}
-log('Скрипт загружен','ok');
-log('Протокол: '+location.protocol);
-log('Хост: '+location.hostname);
-if(!navigator.geolocation){log('НЕТ геолокации','err');}else{log('Геолокация есть','ok');}
+</div>
 
-var pts=[
-{n:"Лунинец",la:52.24395,lo:26.80687,t:"station",d:"Проба тормозов"},
-{n:"Лахва",la:52.22309,lo:27.07904,t:"station",d:"Стоянка 2 мин"},
-{n:"Сенкевичи",la:52.20886,lo:27.25871,t:"station"},
-{n:"Ситница",la:52.20809,lo:27.40677,t:"station"},
-{n:"Микашевичи",la:52.21503,lo:27.47344,t:"station",d:"Стоянка 2 мин"},
-{n:"Житковичи",la:52.21879,lo:27.85636,t:"station",d:"Стоянка 5 мин"},
-{n:"Бринёво",la:52.25303,lo:28.00138,t:"station"},
-{n:"Старушки",la:52.25386,lo:28.13720,t:"station"},
-{n:"Копцевичи",la:52.22808,lo:28.31613,t:"station",d:"Стоянка 2 мин"},
-{n:"Муляровка",la:52.20767,lo:28.56207,t:"station",d:"Стоянка 7 мин"},
-{n:"Коржевка",la:52.20538,lo:28.64751,t:"station"},
-{n:"Птичь",la:52.18562,lo:28.81846,t:"station",d:"Стоянка 2 мин"},
-{n:"Мышанка",la:52.17514,lo:28.95058,t:"station",d:"Стоянка 2 мин"},
-{n:"Кацуры",la:52.16524,lo:29.02485,t:"station",d:"Стоянка 1 мин"},
-{n:"Клинск",la:52.14690,lo:29.14576,t:"station"},
-{n:"Калинковичи",la:52.13898,lo:29.31347,t:"station",d:"Стоянка 16 мин"},
-{n:"Голевицы",la:52.16103,lo:29.49281,t:"station"},
-{n:"Нахов",la:52.22185,lo:29.67103,t:"station"},
-{n:"Василевичи",la:52.25515,lo:29.82817,t:"station",d:"Стоянка 3 мин"},
-{n:"Бабичи",la:52.29120,lo:30.00077,t:"station"},
-{n:"Лиски",la:52.32565,lo:30.09231,t:"station"},
-{n:"Демехи",la:52.33442,lo:30.20255,t:"station"},
-{n:"Ребуса",la:52.34240,lo:30.30666,t:"station"},
-{n:"Речица",la:52.34921,lo:30.39347,t:"station",d:"Стоянка 5 мин"},
-{n:"Сенозавод",la:52.37307,lo:30.47919,t:"station"},
-{n:"Якимовка",la:52.36825,lo:30.58578,t:"station"},
-{n:"Прибор",la:52.39994,lo:30.75786,t:"station"},
-{n:"Центролит",la:52.43024,lo:30.90365,t:"station"},
-{n:"Гомель",la:52.43070,lo:30.99078,t:"station",d:"Проба тормозов"}
+<div class="controls">
+<button class="btn-start" id="startBtn">▶ НАЧАТЬ</button>
+<button class="btn-stop" id="stopBtn" style="display:none">⏹ СТОП</button>
+</div>
+
+<div class="legend">
+<div class="legend-item"><div class="legend-dot" style="background:#00aaff"></div>Станции</div>
+<div class="legend-item"><div class="legend-dot" style="background:#00ff88"></div>Светофоры</div>
+<div class="legend-item"><div class="legend-dot" style="background:#ff8800"></div>Переезды</div>
+<div class="legend-item"><div class="legend-dot" style="background:#ff3b3b"></div>Ограничения</div>
+<div class="legend-item"><div class="legend-dot" style="background:#aa55ff"></div>Проба тормозов</div>
+</div>
+
+<script>
+// Инициализация карты
+var map = L.map('map', {zoomControl: false}).setView([52.25, 28.5], 9);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap © CARTO',
+    maxZoom: 19
+}).addTo(map);
+L.control.zoom({position: 'topright'}).addTo(map);
+
+// Данные маршрута
+var stations = [
+    {n:"Лунинец",la:52.24395,lo:26.80687,d:"Проба тормозов"},
+    {n:"Лахва",la:52.22309,lo:27.07904,d:"Стоянка 2 мин"},
+    {n:"Сенкевичи",la:52.20886,lo:27.25871},
+    {n:"Ситница",la:52.20809,lo:27.40677},
+    {n:"Микашевичи",la:52.21503,lo:27.47344,d:"Стоянка 2 мин"},
+    {n:"Житковичи",la:52.21879,lo:27.85636,d:"Стоянка 5 мин"},
+    {n:"Бринёво",la:52.25303,lo:28.00138},
+    {n:"Старушки",la:52.25386,lo:28.13720},
+    {n:"Копцевичи",la:52.22808,lo:28.31613,d:"Стоянка 2 мин"},
+    {n:"Муляровка",la:52.20767,lo:28.56207,d:"Стоянка 7 мин"},
+    {n:"Коржевка",la:52.20538,lo:28.64751},
+    {n:"Птичь",la:52.18562,lo:28.81846,d:"Стоянка 2 мин"},
+    {n:"Мышанка",la:52.17514,lo:28.95058,d:"Стоянка 2 мин"},
+    {n:"Кацуры",la:52.16524,lo:29.02485,d:"Стоянка 1 мин"},
+    {n:"Клинск",la:52.14690,lo:29.14576},
+    {n:"Калинковичи",la:52.13898,lo:29.31347,d:"Стоянка 16 мин"},
+    {n:"Голевицы",la:52.16103,lo:29.49281},
+    {n:"Нахов",la:52.22185,lo:29.67103},
+    {n:"Василевичи",la:52.25515,lo:29.82817,d:"Стоянка 3 мин"},
+    {n:"Бабичи",la:52.29120,lo:30.00077},
+    {n:"Лиски",la:52.32565,lo:30.09231},
+    {n:"Демехи",la:52.33442,lo:30.20255},
+    {n:"Ребуса",la:52.34240,lo:30.30666},
+    {n:"Речица",la:52.34921,lo:30.39347,d:"Стоянка 5 мин"},
+    {n:"Сенозавод",la:52.37307,lo:30.47919},
+    {n:"Якимовка",la:52.36825,lo:30.58578},
+    {n:"Прибор",la:52.39994,lo:30.75786},
+    {n:"Центролит",la:52.43024,lo:30.90365},
+    {n:"Гомель",la:52.43070,lo:30.99078,d:"Проба тормозов"}
 ];
 
-function dist(a,b,c,d){var R=6371000,r=Math.PI/180;var dl=(c-a)*r,dg=(d-b)*r;var x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dg/2)*Math.sin(dg/2);return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+var signals = [
+    {n:"Н Ситница",la:52.20930,lo:27.41662},
+    {n:"Ч Лахва",la:52.22487,lo:27.06237},
+    {n:"Н Копцевичи",la:52.22555,lo:28.32705},
+    {n:"Ч Калинковичи",la:52.35348,lo:29.46518},
+    {n:"Н Калинковичи",la:52.36945,lo:29.47553},
+    {n:"Н Микашевичи",la:52.21503,lo:27.47344},
+    {n:"Ч Микашевичи",la:52.21503,lo:27.47344},
+    {n:"Н Житковичи",la:52.21879,lo:27.85636},
+    {n:"Ч Житковичи",la:52.21879,lo:27.85636},
+    {n:"Н Бринёво",la:52.25303,lo:28.00138},
+    {n:"Ч Бринёво",la:52.25303,lo:28.00138},
+    {n:"Н Старушки",la:52.25386,lo:28.13720},
+    {n:"Ч Старушки",la:52.25386,lo:28.13720},
+    {n:"Н Муляровка",la:52.20767,lo:28.56207},
+    {n:"Ч Муляровка",la:52.20767,lo:28.56207},
+    {n:"Н Коржевка",la:52.20538,lo:28.64751},
+    {n:"Ч Коржевка",la:52.20538,lo:28.64751},
+    {n:"Н Птичь",la:52.18562,lo:28.81846},
+    {n:"Ч Птичь",la:52.18562,lo:28.81846},
+    {n:"Н Мышанка",la:52.17514,lo:28.95058},
+    {n:"Ч Мышанка",la:52.17514,lo:28.95058},
+    {n:"Н Кацуры",la:52.16524,lo:29.02485},
+    {n:"Ч Кацуры",la:52.16524,lo:29.02485},
+    {n:"Н Клинск",la:52.14690,lo:29.14576},
+    {n:"Ч Клинск",la:52.14690,lo:29.14576},
+    {n:"Н Голевицы",la:52.16103,lo:29.49281},
+    {n:"Ч Голевицы",la:52.16103,lo:29.49281},
+    {n:"Н Нахов",la:52.22185,lo:29.67103},
+    {n:"Ч Нахов",la:52.22185,lo:29.67103},
+    {n:"Н Василевичи",la:52.25515,lo:29.82817},
+    {n:"Ч Василевичи",la:52.25515,lo:29.82817},
+    {n:"Н Бабичи",la:52.29120,lo:30.00077},
+    {n:"Ч Бабичи",la:52.29120,lo:30.00077},
+    {n:"Н Лиски",la:52.32565,lo:30.09231},
+    {n:"Ч Лиски",la:52.32565,lo:30.09231},
+    {n:"Н Демехи",la:52.33442,lo:30.20255},
+    {n:"Ч Демехи",la:52.33442,lo:30.20255},
+    {n:"Н Ребуса",la:52.34240,lo:30.30666},
+    {n:"Ч Ребуса",la:52.34240,lo:30.30666},
+    {n:"Н Речица",la:52.34921,lo:30.39347},
+    {n:"Ч Речица",la:52.34921,lo:30.39347},
+    {n:"Н Сенозавод",la:52.37307,lo:30.47919},
+    {n:"Ч Сенозавод",la:52.37307,lo:30.47919},
+    {n:"Н Якимовка",la:52.36825,lo:30.58578},
+    {n:"Ч Якимовка",la:52.36825,lo:30.58578},
+    {n:"Н Прибор",la:52.39994,lo:30.75786},
+    {n:"Ч Прибор",la:52.39994,lo:30.75786},
+    {n:"Н Центролит",la:52.43024,lo:30.90365},
+    {n:"Ч Центролит",la:52.43024,lo:30.90365},
+    {n:"Н Гомель",la:52.43070,lo:30.99078},
+    {n:"Ч Гомель",la:52.43070,lo:30.99078}
+];
 
-var wid=null,la=null,lo=null;
+var crossings = [
+    {n:"Переезд км 581",la:52.23573,lo:26.80487},
+    {n:"Переезд км 580",la:52.25241,lo:26.80752},
+    {n:"Переезд км 575",la:52.23445,lo:26.91932},
+    {n:"Переезд км 570",la:52.22897,lo:27.01995},
+    {n:"Переезд км 565",la:52.22214,lo:27.09179},
+    {n:"Переезд км 562",la:52.20986,lo:27.25127},
+    {n:"Переезд км 535",la:52.21547,lo:27.47146},
+    {n:"Переезд км 533",la:52.21920,lo:27.51724},
+    {n:"Переезд км 520",la:52.23129,lo:27.66025},
+    {n:"Переезд км 518",la:52.23137,lo:27.68356},
+    {n:"Переезд км 510",la:52.21642,lo:27.83193},
+    {n:"Переезд км 508",la:52.21984,lo:27.86689},
+    {n:"Переезд км 507",la:52.22296,lo:27.88178},
+    {n:"Переезд км 505",la:52.24528,lo:27.97042},
+    {n:"Переезд км 503",la:52.25206,lo:28.06988},
+    {n:"Переезд км 495",la:52.23043,lo:28.30627},
+    {n:"Переезд км 490",la:52.21500,lo:28.38137},
+    {n:"Переезд км 485",la:52.20510,lo:28.45229},
+    {n:"Переезд км 480",la:52.20756,lo:28.50688},
+    {n:"Переезд км 478",la:52.20677,lo:28.57555},
+    {n:"Переезд км 470",la:52.17308,lo:28.96497},
+    {n:"Переезд км 465",la:52.16560,lo:29.01847},
+    {n:"Переезд км 440",la:52.14020,lo:29.34236},
+    {n:"Переезд км 435",la:52.14800,lo:29.40776},
+    {n:"Переезд км 420",la:52.16195,lo:29.49868},
+    {n:"Переезд км 380",la:52.28528,lo:27.82692},
+    {n:"Переезд км 355",la:52.38181,lo:29.48350},
+    {n:"Переезд км 320",la:52.37057,lo:30.47344},
+    {n:"Переезд км 318",la:52.37942,lo:30.50278},
+    {n:"Мохов переезд км 200",la:52.42382,lo:30.99259},
+    {n:"Переезд км 198",la:52.44384,lo:30.97909},
+    {n:"Переезд км 197",la:52.45862,lo:30.94057}
+];
 
-function start(){
-log('Кнопка нажата','ok');
-if(!navigator.geolocation){alert('Нет GPS');return;}
-log('Запрашиваю GPS...');
-wid=navigator.geolocation.watchPosition(ok,bad,{enableHighAccuracy:true,timeout:20000,maximumAge:0});
-document.getElementById('startBtn').style.display='none';
-document.getElementById('stopBtn').style.display='block';
-}
-function ok(p){
-la=p.coords.latitude;lo=p.coords.longitude;
-var s=p.coords.speed?p.coords.speed*3.6:0;
-document.getElementById('speed').textContent=Math.round(s);
-log('GPS: '+la.toFixed(4)+','+lo.toFixed(4)+' точность '+Math.round(p.coords.accuracy)+'м','ok');
-find();
-}
-function bad(e){
-log('ОШИБКА: код '+e.code+' '+e.message,'err');
-if(e.code==1)alert('Доступ запрещён. Настройки iPhone → Safari → Геолокация → Разрешить');
-}
-function find(){
-var best=null,bd=1e9;
-for(var i=0;i<pts.length;i++){var d=dist(la,lo,pts[i].la,pts[i].lo);if(d>10&&d<bd){bd=d;best=pts[i];}}
-if(best){document.getElementById('pname').textContent=best.n;document.getElementById('pdist').textContent=bd<1000?Math.round(bd)+' м':(bd/1000).toFixed(2)+' км';document.getElementById('pdesc').textContent=best.d||'';}
-}
-function stop(){if(wid){navigator.geolocation.clearWatch(wid);wid=null;}document.getElementById('startBtn').style.display='block';document.getElementById('stopBtn').style.display='none';document.getElementById('speed').textContent='0';log('Остановлено');}
+var warnings = [
+    {n:"100 км/ч",la:52.435,lo:30.92,d:"Гомель Сорт.-Центролит",lim:100},
+    {n:"100 км/ч",la:52.355,lo:30.46,d:"Мост через Припять",lim:100},
+    {n:"110 км/ч",la:52.305,lo:30.06,d:"Кривые перед Василевичи",lim:110},
+    {n:"90 км/ч",la:52.105,lo:28.41,d:"Перед Копцевичи",lim:90},
+    {n:"85 км/ч",la:52.085,lo:28.09,d:"Перед Бринёво",lim:85},
+    {n:"110 км/ч",la:52.205,lo:27.66,d:"Перед Микашевичи",lim:110},
+    {n:"100 км/ч",la:52.225,lo:27.30,d:"Кривые после Сенкевичи",lim:100},
+    {n:"110 км/ч",la:52.165,lo:27.22,d:"Кривая перед Лахва",lim:110},
+    {n:"70 км/ч",la:52.205,lo:27.46,d:"Кривая перед Лунинец",lim:70},
+    {n:"110 км/ч",la:52.15,lo:29.40,d:"Калинковичи 6пг-8пг",lim:110},
+    {n:"115 км/ч",la:52.13,lo:28.97,d:"Мышанка-Птичь",lim:115},
+    {n:"115 км/ч",la:52.20,lo:27.55,d:"Микашевичи",lim:115},
+    {n:"115 км/ч",la:52.18,lo:27.35,d:"Лахва-Лунинец чёт",lim:115}
+];
 
-document.getElementById('startBtn').addEventListener('click',start);
-document.getElementById('stopBtn').addEventListener('click',stop);
-log('Всё готово','ok');
+var brakes = [
+    {n:"Проба тормозов",la:52.2435,lo:26.8035,d:"С Лунинца"},
+    {n:"Проба тормозов",la:52.4245,lo:30.995,d:"С Гомеля, чёт/9 гл"}
+];
+
+// Добавление маркеров на карту
+function addMarkers() {
+    // Станции (синие)
+    stations.forEach(function(s) {
+        L.circleMarker([s.la, s.lo], {
+            radius: 8, color: '#00aaff', fillColor: '#00aaff', fillOpacity: 0.8, weight: 2
+        }).addTo(map).bindPopup('<b>🚉 ' + s.n + '</b><br>' + (s.d || ''));
+    });
+    
+    // Светофоры (зелёные)
+    signals.forEach(function(s) {
+        L.circleMarker([s.la, s.lo], {
+            radius: 5, color: '#00ff88', fillColor: '#00ff88', fillOpacity: 0.9, weight: 2
+        }).addTo(map).bindPopup('<b>🚦 ' + s.n + '</b>');
+    });
+    
+    // Переезды (оранжевые)
+    crossings.forEach(function(c) {
+        L.circleMarker([c.la, c.lo], {
+            radius: 6, color: '#ff8800', fillColor: '#ff8800', fillOpacity: 0.9, weight: 2
+        }).addTo(map).bindPopup('<b>🚧 ' + c.n + '</b>');
+    });
+    
+    // Ограничения скорости (красные)
+    warnings.forEach(function(w) {
+        L.circleMarker([w.la, w.lo], {
+            radius: 6, color: '#ff3b3b', fillColor: '#ff3b3b', fillOpacity: 0.9, weight: 2
+        }).addTo(map).bindPopup('<b>⚠️ ' + w.n + '</b><br>' + w.d);
+    });
+    
+    // Проба тормозов (фиолетовые)
+    brakes.forEach(function(b) {
+        L.circleMarker([b.la, b.lo], {
+            radius: 7, color: '#aa55ff', fillColor: '#aa55ff', fillOpacity: 0.9, weight: 2
+        }).addTo(map).bindPopup('<b>🛑 ' + b.n + '</b><br>' + b.d);
+    });
+    
+    // Линия маршрута
+    var routeCoords = stations.map(function(s) { return [s.la, s.lo]; });
+    L.polyline(routeCoords, {color: '#00c7be', weight: 3, opacity: 0.7, dashArray: '10, 5'}).addTo(map);
+}
+
+addMarkers();
+
+// GPS функциональность
+var wid = null, la = null, lo = null, userMarker = null;
+
+function haversine(lat1, lon1, lat2, lon2) {
+    var R = 6371000, r = Math.PI/180;
+    var dl = (lat2-lat1)*r, dg = (lon2-lon1)*r;
+    var x = Math.sin(dl/2)*Math.sin(dl/2) + Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dg/2)*Math.sin(dg/2);
+    return R*2*Math.atan2(Math.sqrt(x), Math.sqrt(1-x));
+}
+
+function start() {
+    if (!navigator.geolocation) { alert('Нет GPS'); return; }
+    wid = navigator.geolocation.watchPosition(ok, bad, {enableHighAccuracy: true, timeout: 20000, maximumAge: 0});
+    document.getElementById('startBtn').style.display = 'none';
+    document.getElementById('stopBtn').style.display = 'block';
+}
+
+function ok(p) {
+    la = p.coords.latitude;
+    lo = p.coords.longitude;
+    var s = p.coords.speed ? p.coords.speed*3.6 : 0;
+    document.getElementById('speed').textContent = Math.round(s);
+    
+    // Маркер пользователя
+    if (!userMarker) {
+        userMarker = L.circleMarker([la, lo], {
+            radius: 10, color: '#00ff88', fillColor: '#00ff88', fillOpacity: 1, weight: 3
+        }).addTo(map);
+    } else {
+        userMarker.setLatLng([la, lo]);
+    }
+    map.setView([la, lo], map.getZoom());
+    
+    find();
+}
+
+function bad(e) {
+    if (e.code == 1) alert('Доступ запрещён. Настройки → Safari → Геолокация');
+}
+
+function find() {
+    var all = stations.map(function(s){return {n:s.n,la:s.la,lo:s.lo,d:s.d,t:'station'}})
+        .concat(crossings.map(function(c){return {n:c.n,la:c.la,lo:c.lo,t:'crossing'}}))
+        .concat(warnings.map(function(w){return {n:w.n,la:w.la,lo:w.lo,d:w.d,t:'warning'}}));
+    
+    var best = null, bd = 1e9;
+    for (var i = 0; i < all.length; i++) {
+        var d = haversine(la, lo, all[i].la, all[i].lo);
+        if (d > 10 && d < bd) { bd = d; best = all[i]; }
+    }
+    
+    if (best) {
+        document.getElementById('pname').textContent = best.n;
+        document.getElementById('pdist').textContent = bd < 1000 ? Math.round(bd) + ' м' : (bd/1000).toFixed(2) + ' км';
+        document.getElementById('pdesc').textContent = best.d || '';
+    }
+}
+
+function stop() {
+    if (wid) { navigator.geolocation.clearWatch(wid); wid = null; }
+    document.getElementById('startBtn').style.display = 'block';
+    document.getElementById('stopBtn').style.display = 'none';
+    document.getElementById('speed').textContent = '0';
+    document.getElementById('pname').textContent = 'Нажмите старт';
+    document.getElementById('pdist').textContent = '--- м';
+    document.getElementById('pdesc').textContent = '';
+    if (userMarker) { map.removeLayer(userMarker); userMarker = null; }
+}
+
+document.getElementById('startBtn').addEventListener('click', start);
+document.getElementById('stopBtn').addEventListener('click', stop);
 </script>
 </body>
 </html>
-
