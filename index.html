@@ -11,21 +11,24 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,sans-serif;background:#0a0e14;color:#fff;overflow:hidden;height:100vh}
 #map{width:100%;height:100vh;z-index:1}
-.panel{position:fixed;top:0;left:0;right:0;background:rgba(10,14,20,0.95);padding:15px;z-index:1000;backdrop-filter:blur(10px);border-bottom:1px solid #1a2332}
-.speed{font-size:48px;font-weight:800;color:#00ff88;text-align:center;font-family:monospace}
-.speed-label{text-align:center;color:#888;font-size:12px;margin-top:-5px}
-.next{background:#1a2332;border-radius:12px;padding:12px;margin-top:10px;border-left:4px solid #00aaff}
-.next .name{font-size:18px;font-weight:700}
-.next .dist{font-size:24px;color:#00ff88;font-weight:800;font-family:monospace}
-.next .desc{font-size:12px;color:#888}
-.controls{position:fixed;bottom:20px;left:15px;right:15px;z-index:1000;display:flex;gap:10px}
-button{flex:1;padding:16px;border:none;border-radius:12px;font-size:16px;font-weight:700;color:#fff;cursor:pointer}
+.panel{position:fixed;top:0;left:0;right:0;background:rgba(10,14,20,0.95);padding:12px;z-index:1000;backdrop-filter:blur(10px);border-bottom:1px solid #1a2332}
+.speed{font-size:42px;font-weight:800;color:#00ff88;text-align:center;font-family:monospace}
+.speed-label{text-align:center;color:#888;font-size:11px;margin-top:-3px}
+.next{background:#1a2332;border-radius:10px;padding:10px;margin-top:8px;border-left:4px solid #00aaff}
+.next .name{font-size:16px;font-weight:700}
+.next .dist{font-size:22px;color:#00ff88;font-weight:800;font-family:monospace}
+.next .desc{font-size:11px;color:#888}
+.controls{position:fixed;bottom:15px;left:12px;right:12px;z-index:1000;display:flex;gap:8px}
+button{flex:1;padding:14px;border:none;border-radius:10px;font-size:15px;font-weight:700;color:#fff;cursor:pointer}
 .btn-start{background:#00aaff}
 .btn-stop{background:#ff3b3b}
 button:active{transform:scale(0.97)}
-.legend{position:fixed;bottom:100px;right:15px;background:rgba(10,14,20,0.9);padding:10px;border-radius:8px;font-size:11px;z-index:1000;backdrop-filter:blur(10px)}
-.legend-item{display:flex;align-items:center;gap:6px;margin-bottom:4px}
-.legend-dot{width:10px;height:10px;border-radius:50%}
+.legend{position:fixed;bottom:90px;right:12px;background:rgba(10,14,20,0.9);padding:8px;border-radius:8px;font-size:10px;z-index:1000;backdrop-filter:blur(10px)}
+.legend-item{display:flex;align-items:center;gap:5px;margin-bottom:3px}
+.legend-dot{width:9px;height:9px;border-radius:50%}
+.map-switch{position:fixed;top:140px;right:12px;z-index:1000;display:flex;flex-direction:column;gap:5px}
+.map-btn{background:rgba(10,14,20,0.9);color:#fff;border:1px solid #333;padding:8px 12px;border-radius:8px;font-size:11px;cursor:pointer;backdrop-filter:blur(10px)}
+.map-btn.active{background:#00aaff;border-color:#00aaff}
 </style>
 </head>
 <body>
@@ -39,6 +42,11 @@ button:active{transform:scale(0.97)}
 <div class="dist" id="pdist">--- м</div>
 <div class="desc" id="pdesc"></div>
 </div>
+</div>
+
+<div class="map-switch">
+<button class="map-btn active" id="btnRail" onclick="switchMap('rail')">🚂 ЖД</button>
+<button class="map-btn" id="btnRoad" onclick="switchMap('road')">🛣️ Дороги</button>
 </div>
 
 <div class="controls">
@@ -55,15 +63,31 @@ button:active{transform:scale(0.97)}
 </div>
 
 <script>
-// Инициализация карты
+var currentLayer = null;
+var railLayer = L.tileLayer('https://tile.openrailwaymap.org/standard/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '© OpenRailwayMap'
+});
+var roadLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '© OpenStreetMap'
+});
+
 var map = L.map('map', {zoomControl: false}).setView([52.25, 28.5], 9);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    attribution: '© OpenStreetMap © CARTO',
-    maxZoom: 19
-}).addTo(map);
+railLayer.addTo(map);
+currentLayer = 'rail';
 L.control.zoom({position: 'topright'}).addTo(map);
 
-// Данные маршрута
+function switchMap(type) {
+    if (type === currentLayer) return;
+    map.removeLayer(currentLayer === 'rail' ? railLayer : roadLayer);
+    (type === 'rail' ? railLayer : roadLayer).addTo(map);
+    currentLayer = type;
+    document.getElementById('btnRail').className = 'map-btn' + (type === 'rail' ? ' active' : '');
+    document.getElementById('btnRoad').className = 'map-btn' + (type === 'road' ? ' active' : '');
+}
+
+// Данные
 var stations = [
     {n:"Лунинец",la:52.24395,lo:26.80687,d:"Проба тормозов"},
     {n:"Лахва",la:52.22309,lo:27.07904,d:"Стоянка 2 мин"},
@@ -206,51 +230,33 @@ var brakes = [
     {n:"Проба тормозов",la:52.4245,lo:30.995,d:"С Гомеля, чёт/9 гл"}
 ];
 
-// Добавление маркеров на карту
 function addMarkers() {
-    // Станции (синие)
     stations.forEach(function(s) {
-        L.circleMarker([s.la, s.lo], {
-            radius: 8, color: '#00aaff', fillColor: '#00aaff', fillOpacity: 0.8, weight: 2
-        }).addTo(map).bindPopup('<b>🚉 ' + s.n + '</b><br>' + (s.d || ''));
+        L.circleMarker([s.la, s.lo], {radius: 8, color: '#00aaff', fillColor: '#00aaff', fillOpacity: 0.8, weight: 2})
+            .addTo(map).bindPopup('<b>🚉 ' + s.n + '</b><br>' + (s.d || ''));
     });
-    
-    // Светофоры (зелёные)
     signals.forEach(function(s) {
-        L.circleMarker([s.la, s.lo], {
-            radius: 5, color: '#00ff88', fillColor: '#00ff88', fillOpacity: 0.9, weight: 2
-        }).addTo(map).bindPopup('<b>🚦 ' + s.n + '</b>');
+        L.circleMarker([s.la, s.lo], {radius: 5, color: '#00ff88', fillColor: '#00ff88', fillOpacity: 0.9, weight: 2})
+            .addTo(map).bindPopup('<b>🚦 ' + s.n + '</b>');
     });
-    
-    // Переезды (оранжевые)
     crossings.forEach(function(c) {
-        L.circleMarker([c.la, c.lo], {
-            radius: 6, color: '#ff8800', fillColor: '#ff8800', fillOpacity: 0.9, weight: 2
-        }).addTo(map).bindPopup('<b>🚧 ' + c.n + '</b>');
+        L.circleMarker([c.la, c.lo], {radius: 6, color: '#ff8800', fillColor: '#ff8800', fillOpacity: 0.9, weight: 2})
+            .addTo(map).bindPopup('<b>🚧 ' + c.n + '</b>');
     });
-    
-    // Ограничения скорости (красные)
     warnings.forEach(function(w) {
-        L.circleMarker([w.la, w.lo], {
-            radius: 6, color: '#ff3b3b', fillColor: '#ff3b3b', fillOpacity: 0.9, weight: 2
-        }).addTo(map).bindPopup('<b>⚠️ ' + w.n + '</b><br>' + w.d);
+        L.circleMarker([w.la, w.lo], {radius: 6, color: '#ff3b3b', fillColor: '#ff3b3b', fillOpacity: 0.9, weight: 2})
+            .addTo(map).bindPopup('<b>⚠️ ' + w.n + '</b><br>' + w.d);
     });
-    
-    // Проба тормозов (фиолетовые)
     brakes.forEach(function(b) {
-        L.circleMarker([b.la, b.lo], {
-            radius: 7, color: '#aa55ff', fillColor: '#aa55ff', fillOpacity: 0.9, weight: 2
-        }).addTo(map).bindPopup('<b>🛑 ' + b.n + '</b><br>' + b.d);
+        L.circleMarker([b.la, b.lo], {radius: 7, color: '#aa55ff', fillColor: '#aa55ff', fillOpacity: 0.9, weight: 2})
+            .addTo(map).bindPopup('<b>🛑 ' + b.n + '</b><br>' + b.d);
     });
-    
-    // Линия маршрута
     var routeCoords = stations.map(function(s) { return [s.la, s.lo]; });
     L.polyline(routeCoords, {color: '#00c7be', weight: 3, opacity: 0.7, dashArray: '10, 5'}).addTo(map);
 }
 
 addMarkers();
 
-// GPS функциональность
 var wid = null, la = null, lo = null, userMarker = null;
 
 function haversine(lat1, lon1, lat2, lon2) {
@@ -272,17 +278,12 @@ function ok(p) {
     lo = p.coords.longitude;
     var s = p.coords.speed ? p.coords.speed*3.6 : 0;
     document.getElementById('speed').textContent = Math.round(s);
-    
-    // Маркер пользователя
     if (!userMarker) {
-        userMarker = L.circleMarker([la, lo], {
-            radius: 10, color: '#00ff88', fillColor: '#00ff88', fillOpacity: 1, weight: 3
-        }).addTo(map);
+        userMarker = L.circleMarker([la, lo], {radius: 10, color: '#00ff88', fillColor: '#00ff88', fillOpacity: 1, weight: 3}).addTo(map);
     } else {
         userMarker.setLatLng([la, lo]);
     }
     map.setView([la, lo], map.getZoom());
-    
     find();
 }
 
@@ -294,13 +295,11 @@ function find() {
     var all = stations.map(function(s){return {n:s.n,la:s.la,lo:s.lo,d:s.d,t:'station'}})
         .concat(crossings.map(function(c){return {n:c.n,la:c.la,lo:c.lo,t:'crossing'}}))
         .concat(warnings.map(function(w){return {n:w.n,la:w.la,lo:w.lo,d:w.d,t:'warning'}}));
-    
     var best = null, bd = 1e9;
     for (var i = 0; i < all.length; i++) {
         var d = haversine(la, lo, all[i].la, all[i].lo);
         if (d > 10 && d < bd) { bd = d; best = all[i]; }
     }
-    
     if (best) {
         document.getElementById('pname').textContent = best.n;
         document.getElementById('pdist').textContent = bd < 1000 ? Math.round(bd) + ' м' : (bd/1000).toFixed(2) + ' км';
