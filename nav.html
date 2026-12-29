@@ -24,7 +24,8 @@ body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:
 .speedo-wrap svg{width:100%;height:auto;max-height:100%}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
 .blink-text{animation:blink 0.8s infinite}
-.calib-info{position:absolute;top:8px;right:8px;background:rgba(255,152,0,0.2);border:1px solid #ff9800;border-radius:6px;padding:4px 8px;font-size:11px;color:#ff9800}
+.club-indicator{position:absolute;top:8px;left:8px;background:rgba(76,175,80,0.2);border:1px solid #4caf50;border-radius:6px;padding:4px 8px;font-size:11px;color:#4caf50;display:none}
+.club-indicator.active{display:block}
 .bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1e3a5f;border:1px solid #1e3a5f;border-radius:10px;overflow:hidden;margin-bottom:6px;flex-shrink:0}
 .bot-cell{background:#0a0e17;padding:12px 14px;text-align:center;min-height:60px;display:flex;flex-direction:column;justify-content:center}
 .bot-cell .label{color:#8899aa;font-size:15px}
@@ -38,7 +39,6 @@ body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:
 .bottom-btns button:active{background:#1e3a5f}
 .bottom-btns .btn-start{background:#4caf50;border-color:#4caf50;color:#fff}
 .bottom-btns .btn-stop{background:#f44336;border-color:#f44336}
-.bottom-btns .btn-calib{background:#ff9800;border-color:#ff9800;color:#000}
 .bottom-btns .btn-pin{background:#2196f3;border-color:#2196f3;color:#fff}
 #tempPanel,#speedsPanel{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#0a0e17;z-index:4000;padding:15px;overflow-y:auto}
 #tempPanel h2,#speedsPanel h2{color:#4fc3f7;margin-bottom:12px;text-align:center;font-size:22px}
@@ -69,7 +69,7 @@ body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:
 .speed-mode button.active{background:#1e3a5f;border-color:#4fc3f7}
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#0d1b2a;color:#fff;padding:14px 20px;border-radius:18px;font-size:16px;font-weight:700;z-index:5000;display:none;border:2px solid #1e3a5f;text-align:center;max-width:90%}
 #toast.show{display:block;animation:fadeIn 0.3s}
-#toast.neutral{border-color:#f44336;background:#300}#toast.brake{border-color:#9c27b0;background:#303}#toast.speed{border-color:#f44336;background:#300}#toast.station{border-color:#4fc3f7;background:#033}#toast.winter{border-color:#4fc3f7;background:#033}#toast.temp{border-color:#ff9800;background:#320}#toast.calib{border-color:#ff9800;background:#320}
+#toast.neutral{border-color:#f44336;background:#300}#toast.brake{border-color:#9c27b0;background:#303}#toast.speed{border-color:#f44336;background:#300}#toast.station{border-color:#4fc3f7;background:#033}#toast.winter{border-color:#4fc3f7;background:#033}#toast.temp{border-color:#ff9800;background:#320}#toast.club{border-color:#4caf50;background:#030}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 </style>
 </head>
@@ -91,7 +91,7 @@ body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:
 <div class="top-cell"><div class="label">время стоянки</div><div class="value timer" id="timerValue">00:00</div></div>
 </div>
 <div class="speedo-wrap">
-<div class="calib-info" id="calibInfo" style="display:none">поправка: <span id="calibOffsetText">0</span> км</div>
+<div class="club-indicator" id="clubIndicator">🎯 КЛУБ: привязка</div>
 <svg viewBox="0 0 300 200" id="speedSvg" style="width:100%;height:auto">
 <defs><linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#4fc3f7"/><stop offset="70%" stop-color="#4fc3f7"/><stop offset="85%" stop-color="#ff9800"/><stop offset="100%" stop-color="#f44336"/></linearGradient></defs>
 <path id="bgArc" d="" fill="none" stroke="#1e3a5f" stroke-width="16" stroke-linecap="round"/>
@@ -141,6 +141,40 @@ body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:
 <script>
 var TRACKS={'gom-min':[[52.4334,30.9903],[52.4476,30.9890],[52.4682,30.9788],[52.4783,30.9737],[52.5073,30.9571],[52.5337,30.9313],[52.5605,30.9022],[52.5905,30.8324],[52.6086,30.7929],[52.6251,30.7573],[52.6474,30.7087],[52.6653,30.6697],[52.6806,30.6373],[52.7145,30.5638],[52.7549,30.4750],[52.7962,30.3824],[52.8403,30.2796],[52.8525,30.1954],[52.8618,30.1453],[52.8855,30.0756],[52.8904,30.0088],[52.9113,29.9235],[52.9203,29.9031],[52.9232,29.8855],[52.9364,29.8533],[52.9454,29.8154],[52.9524,29.7825],[52.9648,29.7584],[52.9796,29.7258],[52.9855,29.7127],[53.0099,29.6582],[53.0230,29.5880],[53.0342,29.5462],[53.0475,29.4970],[53.0510,29.4732],[53.0607,29.4351],[53.1014,29.3471],[53.1304,29.2674],[53.1527,29.1631],[53.1713,29.0928],[53.1881,29.0127],[53.2124,28.9430],[53.2272,28.9114],[53.2403,28.8951],[53.2530,28.8673],[53.2576,28.8230],[53.3137,28.5982],[53.3181,28.5829],[53.3230,28.5662],[53.3459,28.5116],[53.4127,28.2611],[53.4351,28.2322],[53.5020,28.1437],[53.5081,28.1437],[53.5158,28.1396],[53.5255,28.1340],[53.5480,28.0635],[53.5769,27.9184],[53.5985,27.8534],[53.6243,27.8220],[53.6659,27.7540],[53.7161,27.7050],[53.7314,27.6888],[53.7395,27.6893],[53.7733,27.6414],[53.7902,27.5923],[53.8127,27.5768],[53.8334,27.5634],[53.8464,27.5554],[53.8709,27.5617],[53.8813,27.5630],[53.8858,27.5630],[53.8897,27.5530],[53.8905,27.5505],[53.8910,27.5464]],'gom-orsh':[[52.4317,30.9908],[52.4783,30.9737],[52.5214,30.9434],[52.5324,30.9325],[52.5605,30.9022],[52.6251,30.7573],[52.6474,30.7087],[52.6870,30.6237],[52.7263,30.5381],[52.7549,30.4750],[52.7962,30.3824],[52.8430,30.2623],[52.8525,30.1954],[52.8618,30.1453],[52.8855,30.0756],[52.8904,30.0088],[52.9202,30.0053],[52.9997,30.0034],[53.0344,30.0061],[53.1009,30.0552],[53.1361,30.0574],[53.1670,30.0553],[53.2099,30.1054],[53.2296,30.1111],[53.2343,30.1125],[53.3611,30.1450],[53.5133,30.2306],[53.5925,30.2378],[53.8023,30.2126],[53.9326,30.3310],[54.0672,30.2782],[54.3856,30.2934],[54.5208,30.3755]],'lun-gom':[[52.24395,26.80687],[52.24200,26.85000],[52.24000,26.90000],[52.23800,26.95000],[52.23600,27.00000],[52.23400,27.05000],[52.23200,27.07000],[52.22309,27.07904],[52.22000,27.10000],[52.21800,27.15000],[52.21600,27.20000],[52.21400,27.23000],[52.20886,27.25871],[52.20800,27.28000],[52.20750,27.32000],[52.20700,27.36000],[52.20650,27.39000],[52.20809,27.40677],[52.21000,27.42000],[52.21200,27.44000],[52.21400,27.46000],[52.21503,27.47344],[52.21600,27.49000],[52.21700,27.52000],[52.21800,27.55000],[52.21850,27.60000],[52.21879,27.85636],[52.22000,27.88000],[52.22200,27.91000],[52.22400,27.94000],[52.22600,27.97000],[52.22800,27.99000],[52.23000,28.00000],[52.25303,28.00138],[52.25350,28.03000],[52.25380,28.08000],[52.25386,28.13720],[52.25350,28.16000],[52.25300,28.20000],[52.25250,28.24000],[52.25200,28.28000],[52.25150,28.30000],[52.22808,28.31613],[52.22600,28.33000],[52.22400,28.36000],[52.22200,28.40000],[52.22000,28.44000],[52.21800,28.48000],[52.21600,28.52000],[52.21400,28.54000],[52.20767,28.56207],[52.20600,28.58000],[52.20538,28.64751],[52.20500,28.68000],[52.20450,28.72000],[52.20400,28.76000],[52.20350,28.80000],[52.20300,28.81000],[52.18562,28.81846],[52.18400,28.83000],[52.18200,28.86000],[52.18000,28.89000],[52.17800,28.92000],[52.17600,28.94000],[52.17514,28.95058],[52.17400,28.97000],[52.17300,28.99000],[52.17200,29.01000],[52.16524,29.02485],[52.16400,29.04000],[52.16200,29.07000],[52.16000,29.10000],[52.15800,29.13000],[52.15600,29.14000],[52.14690,29.14576],[52.14500,29.16000],[52.14300,29.19000],[52.14100,29.22000],[52.13900,29.25000],[52.13898,29.31347],[52.14000,29.34000],[52.14200,29.37000],[52.14400,29.40000],[52.14600,29.43000],[52.14800,29.46000],[52.15000,29.48000],[52.15200,29.49000],[52.16103,29.49281],[52.16500,29.51000],[52.17000,29.53000],[52.17500,29.55000],[52.18000,29.57000],[52.18500,29.59000],[52.19000,29.61000],[52.19500,29.63000],[52.20000,29.65000],[52.20500,29.67000],[52.22185,29.67103],[52.22500,29.69000],[52.23000,29.71000],[52.23500,29.73000],[52.24000,29.75000],[52.24500,29.77000],[52.25000,29.79000],[52.25515,29.82817],[52.26000,29.85000],[52.26500,29.87000],[52.27000,29.89000],[52.27500,29.91000],[52.28000,29.93000],[52.28500,29.95000],[52.29000,29.97000],[52.29120,30.00077],[52.29500,30.02000],[52.30000,30.04000],[52.30500,30.06000],[52.31000,30.08000],[52.31500,30.10000],[52.32000,30.12000],[52.32565,30.09231],[52.33000,30.11000],[52.33442,30.20255],[52.33800,30.22000],[52.34000,30.24000],[52.34200,30.26000],[52.34240,30.30666],[52.34500,30.32000],[52.34700,30.34000],[52.34900,30.36000],[52.34921,30.39347],[52.35200,30.41000],[52.35500,30.43000],[52.35800,30.45000],[52.36100,30.47000],[52.36400,30.49000],[52.36700,30.51000],[52.37000,30.53000],[52.37307,30.47919],[52.37500,30.50000],[52.37700,30.52000],[52.37900,30.54000],[52.38100,30.56000],[52.36825,30.58578],[52.37000,30.60000],[52.37200,30.62000],[52.37400,30.64000],[52.37600,30.66000],[52.37800,30.68000],[52.38000,30.70000],[52.38200,30.72000],[52.38400,30.74000],[52.39994,30.75786],[52.40500,30.78000],[52.41000,30.80000],[52.41500,30.82000],[52.42000,30.84000],[52.42500,30.86000],[52.43000,30.88000],[52.43024,30.90365],[52.43050,30.92000],[52.43070,30.99078]]};
 TRACKS['min-gom']=TRACKS['gom-min'].slice().reverse();TRACKS['orsh-gom']=TRACKS['gom-orsh'].slice().reverse();TRACKS['gom-lun']=TRACKS['lun-gom'].slice().reverse();
+
+// ⭐ ТОЧНЫЕ КООРДИНАТЫ СТАНЦИЙ (как в КЛУБ)
+var STATION_COORDS={
+'Лунинец':{la:52.24395,lo:26.80687},
+'Лахва':{la:52.22309,lo:27.07904},
+'Сенкевичи':{la:52.20886,lo:27.25871},
+'Ситница':{la:52.20809,lo:27.40677},
+'Микашевичи':{la:52.21503,lo:27.47344},
+'Житковичи':{la:52.21879,lo:27.85636},
+'Бринёво':{la:52.25303,lo:28.00138},
+'Старушки':{la:52.25386,lo:28.13720},
+'Копцевичи':{la:52.22808,lo:28.31613},
+'Муляровка':{la:52.20767,lo:28.56207},
+'Коржевка':{la:52.20538,lo:28.64751},
+'Птичь':{la:52.18562,lo:28.81846},
+'Мышанка':{la:52.17514,lo:28.95058},
+'Кацуры':{la:52.16524,lo:29.02485},
+'Клинск':{la:52.14690,lo:29.14576},
+'Калинковичи':{la:52.13898,lo:29.31347},
+'Голевицы':{la:52.16103,lo:29.49281},
+'Нахов':{la:52.22185,lo:29.67103},
+'Василевичи':{la:52.25515,lo:29.82817},
+'Бабичи':{la:52.29120,lo:30.00077},
+'Лиски':{la:52.32565,lo:30.09231},
+'Демехи':{la:52.33442,lo:30.20255},
+'Ребуса':{la:52.34240,lo:30.30666},
+'Речица':{la:52.34921,lo:30.39347},
+'Сенозавод':{la:52.37307,lo:30.47919},
+'Якимовка':{la:52.36825,lo:30.58578},
+'Прибор':{la:52.39994,lo:30.75786},
+'Центролит':{la:52.43024,lo:30.90365},
+'Гомель':{la:52.43070,lo:30.99078}
+};
+
 var NEUTRAL={'gom-min':[{km:211.1,t:'neutral'},{km:243.8,t:'neutral'},{km:277.6,t:'neutral'},{km:287.5,t:'panto'},{km:290.2,t:'neutral'},{km:321.4,t:'neutral'},{km:359.4,t:'neutral'},{km:379.3,t:'neutral'},{km:394.9,t:'neutral'},{km:431.4,t:'neutral'},{km:453.2,t:'neutral'},{km:490.1,t:'neutral'}],'min-gom':[{km:490.5,t:'neutral'},{km:453.6,t:'neutral'},{km:431.9,t:'neutral'},{km:395.4,t:'neutral'},{km:379.8,t:'neutral'},{km:359.9,t:'neutral'},{km:321.9,t:'neutral'},{km:290.8,t:'neutral'},{km:287.9,t:'panto'},{km:278.1,t:'neutral'},{km:244.3,t:'neutral'},{km:211.7,t:'neutral'}]};
 var SIG_LG=[{km:581.5,n:'Ч1',type:'exit',station:'Лунинец'},{km:579.2,n:'18',type:'pass'},{km:576.9,n:'16',type:'pass'},{km:574.6,n:'14',type:'pass'},{km:572.3,n:'12',type:'pass'},{km:570.0,n:'10',type:'pass'},{km:567.7,n:'8',type:'pass'},{km:565.4,n:'6',type:'pass'},{km:563.1,n:'4',type:'pass'},{km:560.8,n:'2',type:'pass'},{km:561.5,n:'Ч пут.поста',type:'route',station:'Лахва ПП'},{km:561.0,n:'Ч',type:'entry',station:'Лахва'},{km:560.8,n:'Ч2',type:'exit',station:'Лахва'},{km:555.0,n:'ПЧ к вх.Ч Сенкевичи',type:'warning'},{km:548.5,n:'Ч',type:'entry',station:'Сенкевичи'},{km:548.3,n:'Ч2',type:'exit',station:'Сенкевичи'},{km:544.0,n:'ПЧ к вх.Ч Ситница',type:'warning'},{km:539.0,n:'Ч',type:'entry',station:'Ситница'},{km:538.5,n:'Ч101',type:'route',station:'Ситница'},{km:538.4,n:'Повт.к вых.101п',type:'route'},{km:538.3,n:'Ч2',type:'exit',station:'Ситница'},{km:536.0,n:'ПЧ к вх.Ч Микашевичи',type:'warning'},{km:535.0,n:'ЧМ27',type:'route'},{km:534.5,n:'ПЧ109',type:'route'},{km:533.5,n:'Ч',type:'entry',station:'Микашевичи'},{km:533.3,n:'Ч2',type:'exit',station:'Микашевичи'},{km:532.4,n:'Знак 48',type:'also'},{km:531.3,n:'Знак 46',type:'also'},{km:530.3,n:'Знак 44',type:'also'},{km:529.2,n:'Знак 42',type:'also'},{km:528.2,n:'Знак 40',type:'also'},{km:527.1,n:'Знак 38',type:'also'},{km:526.1,n:'Знак 36',type:'also'},{km:525.0,n:'Знак 34',type:'also'},{km:524.0,n:'Знак 32',type:'also'},{km:522.9,n:'Знак 30',type:'also'},{km:521.9,n:'Знак 28',type:'also'},{km:520.8,n:'Знак 26',type:'also'},{km:519.8,n:'Знак 24',type:'also'},{km:518.7,n:'Знак 22',type:'also'},{km:517.7,n:'Знак 20',type:'also'},{km:516.6,n:'Знак 18',type:'also'},{km:515.6,n:'Знак 16',type:'also'},{km:514.5,n:'Знак 14',type:'also'},{km:513.5,n:'Знак 12',type:'also'},{km:512.4,n:'Знак 10',type:'also'},{km:511.4,n:'Знак 8',type:'also'},{km:510.3,n:'Знак 6',type:'also'},{km:509.3,n:'Знак 4',type:'also'},{km:508.2,n:'Знак 2',type:'also'},{km:507.2,n:'Знак 0',type:'also'},{km:507.0,n:'Ч',type:'entry',station:'Житковичи'},{km:506.9,n:'ЧМ2а',type:'route'},{km:506.8,n:'Ч2',type:'exit',station:'Житковичи'},{km:504.4,n:'8',type:'pass'},{km:501.8,n:'6',type:'pass'},{km:499.2,n:'4',type:'pass'},{km:496.6,n:'2',type:'pass'},{km:496.5,n:'Ч',type:'entry',station:'Бринёво'},{km:496.3,n:'Ч1',type:'exit',station:'Бринёво'},{km:493.9,n:'8',type:'pass'},{km:491.3,n:'6',type:'pass'},{km:488.7,n:'4',type:'pass'},{km:486.1,n:'2',type:'pass'},{km:487.0,n:'Ч',type:'entry',station:'Старушки'},{km:486.8,n:'Ч1',type:'exit',station:'Старушки'},{km:484.5,n:'10',type:'pass'},{km:482.0,n:'8',type:'pass'},{km:479.5,n:'6',type:'pass'},{km:477.0,n:'4',type:'pass'},{km:474.5,n:'2',type:'pass'},{km:474.5,n:'Ч',type:'entry',station:'Копцевичи'},{km:474.3,n:'Ч1',type:'exit',station:'Копцевичи'},{km:472.1,n:'16',type:'pass'},{km:469.9,n:'14',type:'pass'},{km:467.7,n:'12',type:'pass'},{km:465.5,n:'10',type:'pass'},{km:463.3,n:'8',type:'pass'},{km:461.1,n:'6',type:'pass'},{km:458.9,n:'4',type:'pass'},{km:456.7,n:'2',type:'pass'},{km:457.0,n:'Ч',type:'entry',station:'Муляровка'},{km:456.9,n:'ЧМ1А',type:'route'},{km:456.8,n:'Ч1',type:'exit',station:'Муляровка'},{km:454.0,n:'4',type:'pass'},{km:451.0,n:'2',type:'pass'},{km:451.0,n:'Ч',type:'entry',station:'Коржевка'},{km:450.8,n:'Ч1',type:'exit',station:'Коржевка'},{km:448.5,n:'10',type:'pass'},{km:446.0,n:'8',type:'pass'},{km:443.5,n:'6',type:'pass'},{km:441.0,n:'4',type:'pass'},{km:438.5,n:'2',type:'pass'},{km:438.5,n:'Ч',type:'entry',station:'Птичь'},{km:438.3,n:'Ч1',type:'exit',station:'Птичь'},{km:436.25,n:'8',type:'pass'},{km:434.0,n:'6',type:'pass'},{km:431.75,n:'4',type:'pass'},{km:429.5,n:'2',type:'pass'},{km:429.5,n:'Ч',type:'entry',station:'Мышанка'},{km:429.3,n:'Ч1',type:'exit',station:'Мышанка'},{km:426.75,n:'2',type:'pass'},{km:424.0,n:'Ч',type:'entry',station:'Кацуры'},{km:423.8,n:'Ч1',type:'exit',station:'Кацуры'},{km:421.17,n:'6',type:'pass'},{km:418.33,n:'4',type:'pass'},{km:415.5,n:'2',type:'pass'},{km:415.5,n:'Ч',type:'entry',station:'Клинск'},{km:415.3,n:'Ч1',type:'exit',station:'Клинск'},{km:410.83,n:'6',type:'pass'},{km:406.17,n:'4',type:'pass'},{km:401.5,n:'2',type:'pass'},{km:401.5,n:'Ч',type:'entry',station:'Калинковичи'},{km:401.4,n:'ЧМ1А',type:'route'},{km:401.3,n:'ЧМ60',type:'route'},{km:401.2,n:'ЧМ3',type:'route'},{km:401.1,n:'ЧМ55',type:'route'},{km:401.0,n:'Ч31',type:'exit',station:'Калинковичи'},{km:398.17,n:'6',type:'pass'},{km:394.83,n:'4',type:'pass'},{km:391.5,n:'2',type:'pass'},{km:391.5,n:'Ч',type:'entry',station:'Голевицы'},{km:391.3,n:'Ч1',type:'exit',station:'Голевицы'},{km:389.36,n:'14',type:'pass'},{km:387.22,n:'12',type:'pass'},{km:385.08,n:'10',type:'pass'},{km:382.94,n:'8',type:'pass'},{km:380.80,n:'6',type:'pass'},{km:378.66,n:'4',type:'pass'},{km:376.5,n:'2',type:'pass'},{km:376.5,n:'Ч',type:'entry',station:'Нахов'},{km:376.3,n:'Ч1',type:'exit',station:'Нахов'},{km:374.1,n:'10',type:'pass'},{km:371.7,n:'8',type:'pass'},{km:369.3,n:'6',type:'pass'},{km:366.9,n:'4',type:'pass'},{km:364.5,n:'2',type:'pass'},{km:364.5,n:'Ч',type:'entry',station:'Василевичи'},{km:364.3,n:'Ч4',type:'exit',station:'Василевичи'},{km:362.25,n:'12',type:'pass'},{km:360.0,n:'10',type:'pass'},{km:357.75,n:'8',type:'pass'},{km:355.5,n:'6',type:'pass'},{km:353.25,n:'4',type:'pass'},{km:351.0,n:'2',type:'pass'},{km:351.0,n:'Ч',type:'entry',station:'Бабичи'},{km:350.8,n:'Ч4',type:'exit',station:'Бабичи'},{km:347.5,n:'4',type:'pass'},{km:344.0,n:'2',type:'pass'},{km:344.0,n:'Ч',type:'entry',station:'Лиски'},{km:343.8,n:'Ч1',type:'exit',station:'Лиски'},{km:341.33,n:'6',type:'pass'},{km:338.67,n:'4',type:'pass'},{km:336.0,n:'2',type:'pass'},{km:336.0,n:'Ч',type:'entry',station:'Демехи'},{km:335.9,n:'ЧМ1',type:'route'},{km:335.8,n:'Ч1',type:'exit',station:'Демехи'},{km:333.33,n:'6',type:'pass'},{km:330.67,n:'4',type:'pass'},{km:328.0,n:'2',type:'pass'},{km:328.0,n:'Ч',type:'entry',station:'Ребуса'},{km:327.8,n:'Ч1',type:'exit',station:'Ребуса'},{km:325.5,n:'2',type:'pass'},{km:323.0,n:'Ч',type:'entry',station:'Речица'},{km:322.9,n:'ЧМ1А',type:'route'},{km:322.8,n:'Ч1',type:'exit',station:'Речица'},{km:319.75,n:'4',type:'pass'},{km:316.5,n:'2',type:'pass'},{km:316.5,n:'Ч',type:'entry',station:'Сенозавод'},{km:316.3,n:'Ч1',type:'exit',station:'Сенозавод'},{km:313.67,n:'6',type:'pass'},{km:310.83,n:'4',type:'pass'},{km:308.0,n:'2',type:'pass'},{km:308.0,n:'Ч',type:'entry',station:'Якимовка'},{km:307.9,n:'Повт.к вых.ПЧ2',type:'route'},{km:307.8,n:'Ч2',type:'exit',station:'Якимовка'},{km:305.125,n:'8',type:'pass'},{km:302.25,n:'6',type:'pass'},{km:299.375,n:'4',type:'pass'},{km:296.5,n:'2',type:'pass'},{km:296.5,n:'Ч',type:'entry',station:'Прибор'},{km:296.4,n:'Повт.к вых.ПЧ2',type:'route'},{km:296.3,n:'Ч2',type:'exit',station:'Прибор'},{km:291.25,n:'4',type:'pass'},{km:286.0,n:'2',type:'pass'},{km:286.0,n:'Ч',type:'entry',station:'Центролит'},{km:285.9,n:'ЧМ2',type:'route'},{km:285.8,n:'Ч2',type:'exit',station:'Центролит'},{km:281.0,n:'Ч',type:'entry',station:'Гомель Чётн.'},{km:280.9,n:'ЧМ1',type:'route'},{km:280.8,n:'ЧМ1А',type:'route'},{km:280.7,n:'ЧХ4',type:'route'},{km:280.6,n:'Ч6',type:'exit',station:'Гомель'}];
 var WINTER_BRAKES={'lun-gom':[{km:561.0,n:'Зимняя ПТ',loc:'перегон Сенкевичи – Лахва'},{km:507.0,n:'Зимняя ПТ',loc:'перегон Бринёво – Житковичи'},{km:457.0,n:'Зимняя ПТ',loc:'перегон Коржевка – Муляровка'},{km:364.5,n:'Зимняя ПТ',loc:'перегон Бабичи – Василевичи'},{km:308.0,n:'Зимняя ПТ',loc:'станция Якимовка'}],'gom-lun':[{km:308.0,n:'Зимняя ПТ',loc:'станция Якимовка'},{km:364.5,n:'Зимняя ПТ',loc:'перегон Василевичи – Бабичи'},{km:457.0,n:'Зимняя ПТ',loc:'перегон Муляровка – Коржевка'},{km:507.0,n:'Зимняя ПТ',loc:'перегон Житковичи – Бринёво'},{km:561.0,n:'Зимняя ПТ',loc:'перегон Лахва – Сенкевичи'}]};
@@ -193,23 +227,60 @@ function buildCum(pts){var cum=[0];for(var i=1;i<pts.length;i++)cum.push(cum[i-1
 function fmtKm(km){var k=Math.floor(km),pk=Math.round((km-k)*10);return k+'км'+pk+'пк';}
 function fmtDist(meters){if(meters>=1000){var km=Math.floor(meters/1000);var m=Math.round(meters%1000);return km+' км '+m+' м';}else{return Math.round(meters)+' м';}}
 
-// ⭐ ПРОЕКЦИЯ НА СЕГМЕНТ ТРЕКА
-function projectOnSegment(px,py,ax,ay,bx,by){
-    var dx=bx-ax,dy=by-ay;
-    var len2=dx*dx+dy*dy;
-    if(len2===0)return {x:ax,y:ay,t:0};
-    var t=((px-ax)*dx+(py-ay)*dy)/len2;
-    t=Math.max(0,Math.min(1,t));
-    return {x:ax+t*dx,y:ay+t*dy,t:t};
+// ⭐ КЛУБ-ПОДОБНАЯ АВТОПРИВЯЗКА ПО КООРДИНАТАМ
+var lastClubBindTime=0;
+var currentKmByClub=null;
+
+function clubAutoBind(la,lo,currentKmFromTrack){
+    if(!STATION_COORDS)return currentKmFromTrack;
+    
+    // Проверяем каждую станцию
+    for(var stationName in STATION_COORDS){
+        var coords=STATION_COORDS[stationName];
+        var dist=hav(la,lo,coords.la,coords.lo);
+        
+        // Если мы в радиусе 300 метров от станции
+        if(dist<300){
+            // Находим км этой станции в текущем маршруте
+            var stationKm=null;
+            if(currentRoute){
+                for(var i=0;i<currentRoute.stations.length;i++){
+                    if(currentRoute.stations[i].n===stationName){
+                        stationKm=currentRoute.stations[i].km;
+                        break;
+                    }
+                }
+            }
+            
+            if(stationKm!==null){
+                // Показываем индикатор КЛУБ
+                document.getElementById('clubIndicator').classList.add('active');
+                document.getElementById('clubIndicator').textContent='🎯 КЛУБ: '+stationName;
+                
+                // Возвращаем точный км станции
+                return stationKm;
+            }
+        }
+    }
+    
+    // Не рядом со станцией — убираем индикатор
+    document.getElementById('clubIndicator').classList.remove('active');
+    return currentKmFromTrack;
 }
 
 function getCurrentKmByProjection(pts,cum,ks,la,lo){
     if(!pts||pts.length<2)return null;
     var minDist=1e9,bestSeg=0,bestT=0;
     for(var i=0;i<pts.length-1;i++){
-        var proj=projectOnSegment(la,lo,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]);
-        var d=hav(la,lo,proj.x,proj.y);
-        if(d<minDist){minDist=d;bestSeg=i;bestT=proj.t;}
+        var dx=pts[i+1][0]-pts[i][0],dy=pts[i+1][1]-pts[i][1];
+        var len2=dx*dx+dy*dy;
+        if(len2===0)continue;
+        var t=((la-pts[i][0])*dx+(lo-pts[i][1])*dy)/len2;
+        t=Math.max(0,Math.min(1,t));
+        var projLa=pts[i][0]+t*dx;
+        var projLo=pts[i][1]+t*dy;
+        var d=hav(la,lo,projLa,projLo);
+        if(d<minDist){minDist=d;bestSeg=i;bestT=t;}
     }
     var segLen=cum[bestSeg+1]-cum[bestSeg];
     var distAlong=cum[bestSeg]+bestT*segLen;
@@ -219,23 +290,11 @@ function getCurrentKmByProjection(pts,cum,ks,la,lo){
     return {km:ks[0]+frac*(ks[1]-ks[0]),rawKm:distAlong,totalDist:totalDist};
 }
 
-// ⭐ КАЛИБРОВКА
-var calibrationOffset=0;
-var lastRawKm=null,lastCalibratedKm=null;
-
-function loadCalibration(){
-    try{var saved=localStorage.getItem('calib_offset_'+currentKey);if(saved!==null)calibrationOffset=parseFloat(saved);}catch(e){}
-}
-function saveCalibration(){
-    try{localStorage.setItem('calib_offset_'+currentKey,calibrationOffset.toString());}catch(e){}
-}
-
 function isAhead(objKm,currentKm,ks){if(ks[1]<ks[0]){return objKm<currentKm;}else{return objKm>currentKm;}}
 var stopTimerStart=null,stopTimerInterval=null;
 function startStopTimer(stationName){if(stopTimerInterval)return;stopTimerStart=Date.now();stopTimerInterval=setInterval(function(){var elapsed=Math.floor((Date.now()-stopTimerStart)/1000);var m=Math.floor(elapsed/60),s=elapsed%60;document.getElementById('timerValue').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;},1000);}
 function stopStopTimer(){if(stopTimerInterval){clearInterval(stopTimerInterval);stopTimerInterval=null;}document.getElementById('timerValue').textContent='00:00';}
 var currentRoute=null,currentKey=null,watchId=null,la=null,lo=null;var notified=new Set();var trackCumCache={};var stoppedAtStation=null,stoppedSince=null;var lastStationName='';var gpsStarted=false;
-var lastAutoCalibTime=0;
 
 function selectRoute(key){
     currentKey=key;currentRoute=routes[key];
@@ -251,8 +310,6 @@ function selectRoute(key){
     document.getElementById('startBtn').textContent='▶ СТАРТ';
     document.getElementById('startBtn').className='btn-start';
     document.getElementById('lastStation').textContent=lastStationName;
-    loadCalibration();
-    updateCalibDisplay();
     showToast('✅ '+currentRoute.name,'station');
 }
 function goBack(){if(watchId){navigator.geolocation.clearWatch(watchId);watchId=null;}gpsStarted=false;document.getElementById('mainContainer').style.display='none';document.getElementById('routeSelect').style.display='flex';currentSpeed=0;currentLimit=120;displayLimit=120;notified.clear();stopStopTimer();}
@@ -273,33 +330,20 @@ function ok(p){
 }
 function bad(e){if(e.code==1)alert('Доступ запрещён');}
 
-// ⭐ АВТОКАЛИБРОВКА ПРИ ОСТАНОВКЕ
 function checkStopTimer(speed){
     if(!currentRoute)return;
     var tc=trackCumCache[currentKey];if(!tc||!tc.pts||!tc.cum)return;
     var result=getCurrentKmByProjection(tc.pts,tc.cum,currentRoute.km,la,lo);
     if(!result)return;
-    var rawKm=result.km;
-    var currentKm=rawKm+calibrationOffset;
+    
+    // ⭐ КЛУБ-ПРИВЯЗКА
+    var currentKm=clubAutoBind(la,lo,result.km);
     
     var nearestSt=null,nearestDist=1e9;
     currentRoute.stations.forEach(function(s){
         var dist=Math.abs(s.km-currentKm);
         if(dist<nearestDist){nearestDist=dist;nearestSt=s;}
     });
-    
-    // ⭐ АВТОКАЛИБРОВКА: если стоим (< 2 км/ч) и рядом станция (< 2 км)
-    if(speed<2 && nearestDist<2.0 && (Date.now()-lastAutoCalibTime)>10000){
-        var neededOffset=nearestSt.km-rawKm;
-        if(Math.abs(neededOffset)>0.05 && Math.abs(neededOffset)<5){
-            calibrationOffset=neededOffset;
-            saveCalibration();
-            lastAutoCalibTime=Date.now();
-            updateCalibDisplay();
-            showToast('🎯 Автокалибровка: '+nearestSt.n+' ('+fmtKm(nearestSt.km)+')','calib');
-            vibrate([100,50,100,50,100]);
-        }
-    }
     
     if(speed<2&&nearestDist<1.5){
         if(!stoppedAtStation||stoppedAtStation!==nearestSt.n){
@@ -314,16 +358,28 @@ function checkStopTimer(speed){
     }
 }
 
-// ⭐ РУЧНАЯ ПРИВЯЗКА К СТАНЦИИ
+function getSigTypeName(type){if(type==='entry')return 'вх';if(type==='exit')return 'вых';if(type==='route')return 'марш';if(type==='warning')return 'предупр';if(type==='also')return 'знак';return 'прох';}
+
+function updateAll(){
+    if(!la||!currentKey)return;
+    var tc=trackCumCache[currentKey];if(!tc||!tc.pts||!tc.cum)return;
+    var result=getCurrentKmByProjection(tc.pts,tc.cum,currentRoute.km,la,lo);
+    if(!result)return;
+    
+    // ⭐ КЛУБ-ПРИВЯЗКА
+    var currentKm=clubAutoBind(la,lo,result.km);
+    currentKmByClub=currentKm;
+    
+    updateAllWithKm(currentKm);
+}
+
 function pinToStation(){
     if(!currentRoute||!la)return;
     var tc=trackCumCache[currentKey];if(!tc||!tc.pts||!tc.cum)return;
     var result=getCurrentKmByProjection(tc.pts,tc.cum,currentRoute.km,la,lo);
     if(!result){showToast('⚠️ Нет GPS','speed');return;}
-    var rawKm=result.km;
     
-    // Найти ближайшую станцию
-    var currentKm=rawKm+calibrationOffset;
+    var currentKm=clubAutoBind(la,lo,result.km);
     var nearestSt=null,nearestDist=1e9;
     currentRoute.stations.forEach(function(s){
         var dist=Math.abs(s.km-currentKm);
@@ -332,38 +388,9 @@ function pinToStation(){
     
     if(!nearestSt){showToast('⚠️ Станции не найдены','speed');return;}
     
-    // Привязать км к станции
-    calibrationOffset=nearestSt.km-rawKm;
-    saveCalibration();
-    updateCalibDisplay();
-    showToast('📍 Привязка к '+nearestSt.n+' ('+fmtKm(nearestSt.km)+')','station');
+    showToast('📍 '+nearestSt.n+': '+fmtKm(nearestSt.km),'station');
     vibrate([200,100,200]);
-    updateAll();
-}
-
-function getSigTypeName(type){if(type==='entry')return 'вх';if(type==='exit')return 'вых';if(type==='route')return 'марш';if(type==='warning')return 'предупр';if(type==='also')return 'знак';return 'прох';}
-
-function updateAll(){
-    if(!la||!currentKey)return;
-    var tc=trackCumCache[currentKey];if(!tc||!tc.pts||!tc.cum)return;
-    var result=getCurrentKmByProjection(tc.pts,tc.cum,currentRoute.km,la,lo);
-    if(!result)return;
-    var currentKm=result.km+calibrationOffset;
-    lastRawKm=result.km;
-    lastCalibratedKm=currentKm;
-    updateCalibDisplay();
-    updateAllWithKm(currentKm);
-}
-
-function updateCalibDisplay(){
-    var info=document.getElementById('calibInfo');
-    var offsetText=document.getElementById('calibOffsetText');
-    if(Math.abs(calibrationOffset)>0.05){
-        info.style.display='block';
-        offsetText.textContent=(calibrationOffset>=0?'+':'')+calibrationOffset.toFixed(2);
-    }else{
-        info.style.display='none';
-    }
+    updateAllWithKm(nearestSt.km);
 }
 
 function updateAllWithKm(currentKm){
