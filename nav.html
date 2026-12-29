@@ -32,16 +32,17 @@ body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:
 .bot-cell .value.danger{color:#f44336}
 .bot-cell .value.neutral{color:#f44336}
 .bot-cell .value.winter{color:#4fc3f7}
-.bottom-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;flex-shrink:0}
-.bottom-btns button{padding:18px;border:none;border-radius:10px;font-size:19px;font-weight:700;color:#fff;cursor:pointer;background:#0d1b2a;border:1px solid #1e3a5f}
+.bottom-btns{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:5px;flex-shrink:0}
+.bottom-btns button{padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;background:#0d1b2a;border:1px solid #1e3a5f}
 .bottom-btns button:active{background:#1e3a5f}
 .bottom-btns .btn-start{background:#4caf50;border-color:#4caf50;color:#fff}
 .bottom-btns .btn-stop{background:#f44336;border-color:#f44336}
-#tempPanel,#speedsPanel{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#0a0e17;z-index:4000;padding:15px;overflow-y:auto}
-#tempPanel h2,#speedsPanel h2{color:#4fc3f7;margin-bottom:12px;text-align:center;font-size:22px}
-.temp-form{background:#0d1b2a;padding:12px;border-radius:8px;margin-bottom:12px;border:1px solid #1e3a5f}
-.temp-form label{display:block;color:#8899aa;font-size:14px;margin-bottom:3px;margin-top:10px}
-.temp-form input,.temp-form select,.temp-form textarea{width:100%;padding:10px;background:#0a0e17;border:1px solid #1e3a5f;border-radius:6px;color:#fff;font-size:16px}
+.bottom-btns .btn-calib{background:#ff9800;border-color:#ff9800;color:#000}
+#tempPanel,#speedsPanel,#calibPanel{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#0a0e17;z-index:4000;padding:15px;overflow-y:auto}
+#tempPanel h2,#speedsPanel h2,#calibPanel h2{color:#4fc3f7;margin-bottom:12px;text-align:center;font-size:22px}
+.temp-form,.calib-form{background:#0d1b2a;padding:12px;border-radius:8px;margin-bottom:12px;border:1px solid #1e3a5f}
+.temp-form label,.calib-form label{display:block;color:#8899aa;font-size:14px;margin-bottom:3px;margin-top:10px}
+.temp-form input,.temp-form select,.temp-form textarea,.calib-form input{width:100%;padding:10px;background:#0a0e17;border:1px solid #1e3a5f;border-radius:6px;color:#fff;font-size:16px}
 .temp-list{background:#0d1b2a;padding:10px;border-radius:8px;max-height:30vh;overflow-y:auto;border:1px solid #1e3a5f}
 .temp-item{background:#0a0e17;padding:10px;border-radius:6px;margin-bottom:8px;border-left:3px solid #ff9800}
 .temp-item .route{color:#4fc3f7;font-size:13px}.temp-item .km{color:#ff9800;font-weight:700;font-size:15px}.temp-item .speed{color:#f44336;font-weight:700;font-size:17px}.temp-item .reason{color:#8899aa;font-size:13px}
@@ -49,6 +50,7 @@ body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:
 .btn-close{background:#1e3a5f;margin-top:10px;width:100%;padding:14px;border:none;border-radius:8px;color:#fff;font-size:17px}
 .btn-clear{background:#f44336;margin-top:10px;width:100%;padding:14px;border:none;border-radius:8px;color:#fff;font-size:17px}
 .btn-add{background:#4caf50;color:#fff;margin-top:10px;width:100%;padding:14px;border:none;border-radius:8px;font-size:17px;font-weight:700}
+.btn-calib-apply{background:#ff9800;color:#000;margin-top:10px;width:100%;padding:14px;border:none;border-radius:8px;font-size:17px;font-weight:700}
 .winter-toggle{background:#0d1b2a;padding:12px;border-radius:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;border:1px solid #4fc3f7}
 .winter-toggle label{color:#4fc3f7;font-size:16px}
 .toggle-switch{position:relative;width:54px;height:28px}.toggle-switch input{opacity:0;width:0;height:0}
@@ -111,6 +113,7 @@ body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:
 <div class="bottom-btns">
 <button onclick="goBack()">◀ назад</button>
 <button class="btn-start" id="startBtn" onclick="toggleStart()">▶ СТАРТ</button>
+<button class="btn-calib" onclick="openCalibPanel()">🎯 калибр.</button>
 <button onclick="openSpeedsPanel()">📋 выписка</button>
 </div>
 </div>
@@ -125,6 +128,22 @@ body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:
 <div class="temp-list" id="tempList"></div>
 <button class="btn-clear" onclick="clearAllTemp()">🗑️ ОЧИСТИТЬ ВСЕ</button>
 <button class="btn-close" onclick="closeTempPanel()">✖ ЗАКРЫТЬ</button>
+</div>
+<div id="calibPanel">
+<h2>🎯 РУЧНАЯ КАЛИБРОВКА КМ</h2>
+<div class="calib-form">
+<label>Текущий километраж (по режимной карте):</label>
+<input type="number" id="calibKm" step="0.1" placeholder="например 579.5">
+<p style="color:#8899aa;font-size:13px;margin-top:10px">Введите точный км+пк по ближайшему ориентиру (светофор, переезд, знак). Система скорректирует отображение.</p>
+<button class="btn-calib-apply" onclick="applyCalibration()">✅ ПРИМЕНИТЬ КАЛИБРОВКУ</button>
+</div>
+<div style="background:#0d1b2a;padding:12px;border-radius:8px;border:1px solid #1e3a5f">
+<p style="color:#4fc3f7;font-size:14px;margin-bottom:8px">📊 Статус калибровки:</p>
+<p style="color:#fff;font-size:14px">GPS км: <span id="calibGpsKm" style="color:#ff9800">---</span></p>
+<p style="color:#fff;font-size:14px">Скорректированный: <span id="calibCorrectedKm" style="color:#4caf50">---</span></p>
+<p style="color:#fff;font-size:14px">Поправка: <span id="calibOffset" style="color:#ffeb3b">0 км</span></p>
+</div>
+<button class="btn-close" onclick="closeCalibPanel()">✖ ЗАКРЫТЬ</button>
 </div>
 <div id="speedsPanel">
 <h2>📋 ВЫПИСКА СКОРОСТЕЙ</h2>
@@ -188,69 +207,47 @@ function buildCum(pts){var cum=[0];for(var i=1;i<pts.length;i++)cum.push(cum[i-1
 function fmtKm(km){var k=Math.floor(km),pk=Math.round((km-k)*10);return k+'км'+pk+'пк';}
 function fmtDist(meters){if(meters>=1000){var km=Math.floor(meters/1000);var m=Math.round(meters%1000);return km+' км '+m+' м';}else{return Math.round(meters)+' м';}}
 
-// ⭐ НОВОЕ: Dead reckoning + оптимизированный поиск
-var lastGpsKm=null,lastGpsTime=null,lastTrackIdx=0;
-var deadReckonKm=null,deadReckonTime=null;
-var kmBuffer=[]; // буфер для сглаживания
+// ⭐ ПРОЕКЦИЯ НА СЕГМЕНТ ТРЕКА (точнее чем ближайшая точка)
+function projectOnSegment(px,py,ax,ay,bx,by){
+    var dx=bx-ax,dy=by-ay;
+    var len2=dx*dx+dy*dy;
+    if(len2===0)return {x:ax,y:ay,t:0};
+    var t=((px-ax)*dx+(py-ay)*dy)/len2;
+    t=Math.max(0,Math.min(1,t));
+    return {x:ax+t*dx,y:ay+t*dy,t:t};
+}
 
-function getCurrentKmFast(pts,cum,ks,la,lo){
+// ⭐ НАХОЖДЕНИЕ КМ ЧЕРЕЗ ПРОЕКЦИЮ НА ТРЕК
+function getCurrentKmByProjection(pts,cum,ks,la,lo){
     if(!pts||pts.length<2)return null;
-    // Оптимизация: ищем не по всему треку, а вблизи lastTrackIdx
-    var searchFrom=Math.max(0,lastTrackIdx-20);
-    var searchTo=Math.min(pts.length-1,lastTrackIdx+20);
-    var minDist=1e9,minIdx=lastTrackIdx;
-    for(var i=searchFrom;i<=searchTo;i++){
-        var d=hav(la,lo,pts[i][0],pts[i][1]);
-        if(d<minDist){minDist=d;minIdx=i;}
+    var minDist=1e9,bestSeg=0,bestT=0;
+    for(var i=0;i<pts.length-1;i++){
+        var proj=projectOnSegment(la,lo,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]);
+        var d=hav(la,lo,proj.x,proj.y);
+        if(d<minDist){minDist=d;bestSeg=i;bestT=proj.t;}
     }
-    // Если не нашли близко — ищем по всему треку
-    if(minDist>500){
-        minDist=1e9;minIdx=0;
-        for(var i=0;i<pts.length;i++){
-            var d=hav(la,lo,pts[i][0],pts[i][1]);
-            if(d<minDist){minDist=d;minIdx=i;}
-        }
-    }
-    lastTrackIdx=minIdx;
-    var distAlong=cum[minIdx];
+    // Км = cum[bestSeg] + t * (cum[bestSeg+1] - cum[bestSeg])
+    var segLen=cum[bestSeg+1]-cum[bestSeg];
+    var distAlong=cum[bestSeg]+bestT*segLen;
     var totalDist=cum[cum.length-1];
     if(totalDist===0)return ks[0];
     var frac=distAlong/totalDist;
-    return ks[0]+frac*(ks[1]-ks[0]);
+    return {km:ks[0]+frac*(ks[1]-ks[0]),rawKm:distAlong,totalDist:totalDist};
 }
 
-function getSmoothedKm(gpsKm,currentSpeedKmh){
-    var now=Date.now();
-    // Dead reckoning: если GPS не обновлялся > 1 сек, двигаем км по скорости
-    if(lastGpsKm!==null && lastGpsTime!==null){
-        var dt=(now-lastGpsTime)/1000; // секунды
-        if(dt>0.5 && dt<10){ // разумный интервал
-            var distKm=(currentSpeedKmh/3600)*dt; // км за это время
-            deadReckonKm=lastGpsKm+distKm;
-            deadReckonTime=now;
-        }
-    }
-    // Если пришёл свежий GPS — используем его
-    if(gpsKm!==null){
-        lastGpsKm=gpsKm;
-        lastGpsTime=now;
-        deadReckonKm=gpsKm;
-        deadReckonTime=now;
-        // Добавляем в буфер для сглаживания
-        kmBuffer.push(gpsKm);
-        if(kmBuffer.length>3)kmBuffer.shift();
-        // Скользящее среднее
-        var sum=0;for(var i=0;i<kmBuffer.length;i++)sum+=kmBuffer[i];
-        return sum/kmBuffer.length;
-    }
-    // Если GPS нет — используем dead reckoning
-    if(deadReckonKm!==null){
-        var dt2=(now-deadReckonTime)/1000;
-        if(dt2<5){
-            return deadReckonKm+(currentSpeedKmh/3600)*dt2;
-        }
-    }
-    return null;
+// ⭐ КАЛИБРОВКА
+var calibrationOffset=0; // поправка в км
+var lastRawKm=null;
+var lastCalibratedKm=null;
+
+function loadCalibration(){
+    try{
+        var saved=localStorage.getItem('calib_offset_'+currentKey);
+        if(saved!==null)calibrationOffset=parseFloat(saved);
+    }catch(e){}
+}
+function saveCalibration(){
+    try{localStorage.setItem('calib_offset_'+currentKey,calibrationOffset.toString());}catch(e){}
 }
 
 function isAhead(objKm,currentKm,ks){if(ks[1]<ks[0]){return objKm<currentKm;}else{return objKm>currentKm;}}
@@ -258,58 +255,109 @@ var stopTimerStart=null,stopTimerInterval=null;
 function startStopTimer(stationName){if(stopTimerInterval)return;stopTimerStart=Date.now();stopTimerInterval=setInterval(function(){var elapsed=Math.floor((Date.now()-stopTimerStart)/1000);var m=Math.floor(elapsed/60),s=elapsed%60;document.getElementById('timerValue').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;},1000);}
 function stopStopTimer(){if(stopTimerInterval){clearInterval(stopTimerInterval);stopTimerInterval=null;}document.getElementById('timerValue').textContent='00:00';}
 var currentRoute=null,currentKey=null,watchId=null,la=null,lo=null;var notified=new Set();var trackCumCache={};var stoppedAtStation=null,stoppedSince=null;var lastStationName='';var gpsStarted=false;
-function selectRoute(key){currentKey=key;currentRoute=routes[key];document.getElementById('routeSelect').style.display='none';document.getElementById('mainContainer').style.display='flex';var pts=TRACKS[key];var cum=pts?buildCum(pts):null;var ks=currentRoute.km;trackCumCache[key]={pts:pts,cum:cum};updateTempCount();document.getElementById('winterToggle').checked=winterEnabled;currentLimit=currentRoute.limit;displayLimit=currentLimit;lastStationName=currentRoute.stations[0].n;gpsStarted=false;document.getElementById('startBtn').textContent='▶ СТАРТ';document.getElementById('startBtn').className='btn-start';document.getElementById('lastStation').textContent=lastStationName;
-// Сброс dead reckoning
-lastGpsKm=null;lastGpsTime=null;deadReckonKm=null;deadReckonTime=null;kmBuffer=[];lastTrackIdx=0;
-showToast('✅ '+currentRoute.name,'station');}
+function selectRoute(key){
+    currentKey=key;currentRoute=routes[key];
+    document.getElementById('routeSelect').style.display='none';
+    document.getElementById('mainContainer').style.display='flex';
+    var pts=TRACKS[key];var cum=pts?buildCum(pts):null;var ks=currentRoute.km;
+    trackCumCache[key]={pts:pts,cum:cum};
+    updateTempCount();
+    document.getElementById('winterToggle').checked=winterEnabled;
+    currentLimit=currentRoute.limit;displayLimit=currentLimit;
+    lastStationName=currentRoute.stations[0].n;
+    gpsStarted=false;
+    document.getElementById('startBtn').textContent='▶ СТАРТ';
+    document.getElementById('startBtn').className='btn-start';
+    document.getElementById('lastStation').textContent=lastStationName;
+    // Загрузить калибровку для этого маршрута
+    loadCalibration();
+    showToast('✅ '+currentRoute.name+' (поправка: '+calibrationOffset.toFixed(1)+' км)','station');
+}
 function goBack(){if(watchId){navigator.geolocation.clearWatch(watchId);watchId=null;}gpsStarted=false;document.getElementById('mainContainer').style.display='none';document.getElementById('routeSelect').style.display='flex';currentSpeed=0;currentLimit=120;displayLimit=120;notified.clear();stopStopTimer();}
 function toggleStart(){if(!gpsStarted){start();}else{stop();}}
-function start(){if(!navigator.geolocation){alert('Нет GPS');return;}
-// ⭐ Улучшенные параметры GPS: высокая точность, частые обновления
-watchId=navigator.geolocation.watchPosition(ok,bad,{enableHighAccuracy:true,timeout:15000,maximumAge:0});
-gpsStarted=true;document.getElementById('startBtn').textContent='⏹ СТОП';document.getElementById('startBtn').className='btn-stop';
-// Запускаем цикл dead reckoning — обновляет км между GPS-обновлениями
-if(!window._drInterval){window._drInterval=setInterval(function(){if(gpsStarted&&la!==null){updateAll();}},500);}
+function start(){
+    if(!navigator.geolocation){alert('Нет GPS');return;}
+    watchId=navigator.geolocation.watchPosition(ok,bad,{enableHighAccuracy:true,timeout:10000,maximumAge:0});
+    gpsStarted=true;
+    document.getElementById('startBtn').textContent='⏹ СТОП';
+    document.getElementById('startBtn').className='btn-stop';
 }
-function ok(p){la=p.coords.latitude;lo=p.coords.longitude;var s=p.coords.speed?p.coords.speed*3.6:0;currentSpeed=s;checkStopTimer(s);
-// Получаем км по GPS и сглаживаем
-var tc=trackCumCache[currentKey];
-if(tc&&tc.pts&&tc.cum){
-    var gpsKm=getCurrentKmFast(tc.pts,tc.cum,currentRoute.km,la,lo);
-    var smoothKm=getSmoothedKm(gpsKm,currentSpeed);
-    if(smoothKm!==null)updateAllWithKm(smoothKm);
-}
+function ok(p){
+    la=p.coords.latitude;lo=p.coords.longitude;
+    var s=p.coords.speed?p.coords.speed*3.6:0;
+    currentSpeed=s;
+    checkStopTimer(s);
+    updateAll();
 }
 function bad(e){if(e.code==1)alert('Доступ запрещён');}
-function checkStopTimer(speed){if(!currentRoute)return;var tc=trackCumCache[currentKey];if(!tc||!tc.pts||!tc.cum)return;var currentKm=getSmoothedKm(null,speed)||getCurrentKmFast(tc.pts,tc.cum,currentRoute.km,la,lo);if(currentKm===null)return;var nearestSt=null,nearestDist=1e9;currentRoute.stations.forEach(function(s){var dist=Math.abs(s.km-currentKm);if(dist<nearestDist){nearestDist=dist;nearestSt=s;}});if(speed<2&&nearestDist<1.5){if(!stoppedAtStation||stoppedAtStation!==nearestSt.n){stoppedAtStation=nearestSt.n;stoppedSince=Date.now();startStopTimer(nearestSt.n);}}else if(speed>=5){if(stoppedAtStation){var elapsed=Math.floor((Date.now()-stoppedSince)/1000);if(elapsed>30){showToast('⏱️ '+stoppedAtStation+': '+Math.floor(elapsed/60)+' мин','station');}}stoppedAtStation=null;stoppedSince=null;stopStopTimer();}}
+function checkStopTimer(speed){
+    if(!currentRoute)return;
+    var tc=trackCumCache[currentKey];if(!tc||!tc.pts||!tc.cum)return;
+    var result=getCurrentKmByProjection(tc.pts,tc.cum,currentRoute.km,la,lo);
+    if(!result)return;
+    var currentKm=result.km+calibrationOffset;
+    var nearestSt=null,nearestDist=1e9;
+    currentRoute.stations.forEach(function(s){
+        var dist=Math.abs(s.km-currentKm);
+        if(dist<nearestDist){nearestDist=dist;nearestSt=s;}
+    });
+    // ⭐ АВТОКАЛИБРОВКА по станциям: если близко к станции (<500м), корректируем
+    if(nearestDist<0.5 && Math.abs(calibrationOffset)>0.1){
+        var autoOffset=nearestSt.km-result.km;
+        if(Math.abs(autoOffset-calibrationOffset)<0.5){
+            // Плавная автокалибровка
+            calibrationOffset=autoOffset;
+            saveCalibration();
+            showToast('🎯 Автокалибровка: '+nearestSt.n,'station');
+        }
+    }
+    if(speed<2&&nearestDist<1.5){
+        if(!stoppedAtStation||stoppedAtStation!==nearestSt.n){
+            stoppedAtStation=nearestSt.n;stoppedSince=Date.now();startStopTimer(nearestSt.n);
+        }
+    }else if(speed>=5){
+        if(stoppedAtStation){
+            var elapsed=Math.floor((Date.now()-stoppedSince)/1000);
+            if(elapsed>30){showToast('⏱️ '+stoppedAtStation+': '+Math.floor(elapsed/60)+' мин','station');}
+        }
+        stoppedAtStation=null;stoppedSince=null;stopStopTimer();
+    }
+}
 function getSigTypeName(type){if(type==='entry')return 'вх';if(type==='exit')return 'вых';if(type==='route')return 'марш';if(type==='warning')return 'предупр';if(type==='also')return 'знак';return 'прох';}
 
-// ⭐ Новая функция updateAllWithKm — принимает готовый км
-function updateAllWithKm(currentKm){
-if(!currentRoute)return;
-var ks=currentRoute.km;
-document.getElementById('currentKm').textContent=fmtKm(currentKm);
-var nextSt=null,nextStDist=1e9;currentRoute.stations.forEach(function(s){if(isAhead(s.km,currentKm,ks)){var dist=Math.abs(s.km-currentKm);if(dist<nextStDist){nextStDist=dist;nextSt=s;}}});
-if(nextSt){var distText=fmtDist(nextStDist*1000);document.getElementById('nextStation').innerHTML=nextSt.n+'<span class="sub">'+distText+'</span>';if(nextStDist<=2&&!notified.has('st_'+nextSt.n)){notified.add('st_'+nextSt.n);showToast('🚉 '+nextSt.n,'station');vibrate([200,100,200]);beep(700);}}else{document.getElementById('nextStation').innerHTML='КОНЕЦ<span class="sub">---</span>';}
-var sigList=currentRoute.sig||[];var lastPassed=null,nextSig=null;
-for(var i=0;i<sigList.length;i++){var s=sigList[i];var ahead=isAhead(s.km,currentKm,ks);var dist=Math.abs(s.km-currentKm);if(!ahead || dist<0.1){lastPassed=s;}else if(!nextSig){nextSig=s;}}
-var sigTypeText='---';
-if(nextSig){var typeName=getSigTypeName(nextSig.type);if(nextSig.type==='also'){sigTypeText='знак '+nextSig.n.replace('Знак ','');}else{sigTypeText=typeName+' '+nextSig.n;}}
-document.getElementById('sigTypeText').textContent=sigTypeText;
-if(lastPassed&&lastPassed.station){lastStationName=lastPassed.station;}
-document.getElementById('lastStation').textContent=lastStationName;
-var nextWarn=null;(currentRoute.warnings||[]).forEach(function(w){if(isAhead(w.km,currentKm,ks)){var dist=Math.abs(w.km-currentKm);if(!nextWarn||dist<nextWarn.dist){nextWarn={dist:dist,lim:w.lim,name:w.n,km:w.km};}}});
-if(nextWarn){document.getElementById('nextWarning').innerHTML=fmtKm(nextWarn.km)+'<br>'+nextWarn.lim+' км/ч<br><span style="color:#8899aa;font-size:14px">('+fmtDist(nextWarn.dist*1000)+')</span>';currentLimit=nextWarn.lim;if(nextWarn.dist<=1&&!notified.has('wn_'+nextWarn.name)){notified.add('wn_'+nextWarn.name);showToast('⚠️ '+nextWarn.lim+' км/ч','speed');vibrate([200,80,200]);beep(900);}}else{currentLimit=currentRoute.limit;document.getElementById('nextWarning').textContent='---';}
-var nextBrake=null;(currentRoute.brakes||[]).forEach(function(b){if(isAhead(b.km,currentKm,ks)){var dist=Math.abs(b.km-currentKm);if(!nextBrake||dist<nextBrake.dist){nextBrake={dist:dist,name:b.n,km:b.km,speed:b.speed||40};}}});
-if(nextBrake){document.getElementById('nextBrake').innerHTML=fmtKm(nextBrake.km)+'<br>с '+nextBrake.speed+' км/ч<br><span style="color:#8899aa;font-size:14px">('+fmtDist(nextBrake.dist*1000)+')</span>';if(nextBrake.dist<=0.3&&!notified.has('br_'+nextBrake.name)){notified.add('br_'+nextBrake.name);showToast('🛑 '+nextBrake.name,'brake');vibrate([300,100,300]);beep(600);}}else{document.getElementById('nextBrake').textContent='---';}
-if(winterEnabled){var nextWinter=null;var wb=WINTER_BRAKES[currentKey]||[];wb.forEach(function(b){var dist=Math.abs(b.km-currentKm);if(dist<=2.0){if(!nextWinter||dist<nextWinter.dist){nextWinter={dist:dist,loc:b.loc};}}});if(nextWinter){document.getElementById('nextWinter').textContent=nextWinter.loc;if(nextWinter.dist<=0.5&&!notified.has('wb_'+nextWinter.loc)){notified.add('wb_'+nextWinter.loc);showToast('❄️ '+nextWinter.loc,'winter');vibrate([500,200,500]);beep(400);}}else{document.getElementById('nextWinter').textContent='---';}}else{document.getElementById('nextWinter').textContent='ВЫКЛ';}
-var nextNeutral=null;var nk=NEUTRAL[currentKey]||[];nk.forEach(function(n){if(isAhead(n.km,currentKm,ks)){var dist=Math.abs(n.km-currentKm);if(!nextNeutral||dist<nextNeutral.dist){nextNeutral={dist:dist,type:n.t,km:n.km};}}});
-if(nextNeutral){var txt=nextNeutral.type==='panto'?'Опустить ТП':'Нейтраль';document.getElementById('nextNeutral').textContent=txt+' '+fmtKm(nextNeutral.km);if(nextNeutral.dist<=0.5&&!notified.has('n_'+nextNeutral.km)){notified.add('n_'+nextNeutral.km);showToast(txt+' — '+fmtKm(nextNeutral.km),'neutral');vibrate([400,150,400]);beep(500);}}else{document.getElementById('nextNeutral').textContent='---';}
+function updateAll(){
+    if(!la||!currentKey)return;
+    var tc=trackCumCache[currentKey];if(!tc||!tc.pts||!tc.cum)return;
+    var result=getCurrentKmByProjection(tc.pts,tc.cum,currentRoute.km,la,lo);
+    if(!result)return;
+    // Применяем калибровку
+    var currentKm=result.km+calibrationOffset;
+    lastRawKm=result.km;
+    lastCalibratedKm=currentKm;
+    updateAllWithKm(currentKm);
 }
 
-// Старая функция для совместимости
-function updateAll(){if(!la||!currentKey)return;var tc=trackCumCache[currentKey];if(!tc||!tc.pts||!tc.cum)return;var gpsKm=getCurrentKmFast(tc.pts,tc.cum,currentRoute.km,la,lo);var smoothKm=getSmoothedKm(gpsKm,currentSpeed);if(smoothKm!==null)updateAllWithKm(smoothKm);}
-
+function updateAllWithKm(currentKm){
+    if(!currentRoute)return;
+    var ks=currentRoute.km;
+    document.getElementById('currentKm').textContent=fmtKm(currentKm);
+    var nextSt=null,nextStDist=1e9;currentRoute.stations.forEach(function(s){if(isAhead(s.km,currentKm,ks)){var dist=Math.abs(s.km-currentKm);if(dist<nextStDist){nextStDist=dist;nextSt=s;}}});
+    if(nextSt){var distText=fmtDist(nextStDist*1000);document.getElementById('nextStation').innerHTML=nextSt.n+'<span class="sub">'+distText+'</span>';if(nextStDist<=2&&!notified.has('st_'+nextSt.n)){notified.add('st_'+nextSt.n);showToast('🚉 '+nextSt.n,'station');vibrate([200,100,200]);beep(700);}}else{document.getElementById('nextStation').innerHTML='КОНЕЦ<span class="sub">---</span>';}
+    var sigList=currentRoute.sig||[];var lastPassed=null,nextSig=null;
+    for(var i=0;i<sigList.length;i++){var s=sigList[i];var ahead=isAhead(s.km,currentKm,ks);var dist=Math.abs(s.km-currentKm);if(!ahead || dist<0.1){lastPassed=s;}else if(!nextSig){nextSig=s;}}
+    var sigTypeText='---';
+    if(nextSig){var typeName=getSigTypeName(nextSig.type);if(nextSig.type==='also'){sigTypeText='знак '+nextSig.n.replace('Знак ','');}else{sigTypeText=typeName+' '+nextSig.n;}}
+    document.getElementById('sigTypeText').textContent=sigTypeText;
+    if(lastPassed&&lastPassed.station){lastStationName=lastPassed.station;}
+    document.getElementById('lastStation').textContent=lastStationName;
+    var nextWarn=null;(currentRoute.warnings||[]).forEach(function(w){if(isAhead(w.km,currentKm,ks)){var dist=Math.abs(w.km-currentKm);if(!nextWarn||dist<nextWarn.dist){nextWarn={dist:dist,lim:w.lim,name:w.n,km:w.km};}}});
+    if(nextWarn){document.getElementById('nextWarning').innerHTML=fmtKm(nextWarn.km)+'<br>'+nextWarn.lim+' км/ч<br><span style="color:#8899aa;font-size:14px">('+fmtDist(nextWarn.dist*1000)+')</span>';currentLimit=nextWarn.lim;if(nextWarn.dist<=1&&!notified.has('wn_'+nextWarn.name)){notified.add('wn_'+nextWarn.name);showToast('⚠️ '+nextWarn.lim+' км/ч','speed');vibrate([200,80,200]);beep(900);}}else{currentLimit=currentRoute.limit;document.getElementById('nextWarning').textContent='---';}
+    var nextBrake=null;(currentRoute.brakes||[]).forEach(function(b){if(isAhead(b.km,currentKm,ks)){var dist=Math.abs(b.km-currentKm);if(!nextBrake||dist<nextBrake.dist){nextBrake={dist:dist,name:b.n,km:b.km,speed:b.speed||40};}}});
+    if(nextBrake){document.getElementById('nextBrake').innerHTML=fmtKm(nextBrake.km)+'<br>с '+nextBrake.speed+' км/ч<br><span style="color:#8899aa;font-size:14px">('+fmtDist(nextBrake.dist*1000)+')</span>';if(nextBrake.dist<=0.3&&!notified.has('br_'+nextBrake.name)){notified.add('br_'+nextBrake.name);showToast('🛑 '+nextBrake.name,'brake');vibrate([300,100,300]);beep(600);}}else{document.getElementById('nextBrake').textContent='---';}
+    if(winterEnabled){var nextWinter=null;var wb=WINTER_BRAKES[currentKey]||[];wb.forEach(function(b){var dist=Math.abs(b.km-currentKm);if(dist<=2.0){if(!nextWinter||dist<nextWinter.dist){nextWinter={dist:dist,loc:b.loc};}}});if(nextWinter){document.getElementById('nextWinter').textContent=nextWinter.loc;if(nextWinter.dist<=0.5&&!notified.has('wb_'+nextWinter.loc)){notified.add('wb_'+nextWinter.loc);showToast('❄️ '+nextWinter.loc,'winter');vibrate([500,200,500]);beep(400);}}else{document.getElementById('nextWinter').textContent='---';}}else{document.getElementById('nextWinter').textContent='ВЫКЛ';}
+    var nextNeutral=null;var nk=NEUTRAL[currentKey]||[];nk.forEach(function(n){if(isAhead(n.km,currentKm,ks)){var dist=Math.abs(n.km-currentKm);if(!nextNeutral||dist<nextNeutral.dist){nextNeutral={dist:dist,type:n.t,km:n.km};}}});
+    if(nextNeutral){var txt=nextNeutral.type==='panto'?'Опустить ТП':'Нейтраль';document.getElementById('nextNeutral').textContent=txt+' '+fmtKm(nextNeutral.km);if(nextNeutral.dist<=0.5&&!notified.has('n_'+nextNeutral.km)){notified.add('n_'+nextNeutral.km);showToast(txt+' — '+fmtKm(nextNeutral.km),'neutral');vibrate([400,150,400]);beep(500);}}else{document.getElementById('nextNeutral').textContent='---';}
+}
 function stop(){if(watchId){navigator.geolocation.clearWatch(watchId);watchId=null;}gpsStarted=false;document.getElementById('startBtn').textContent='▶ СТАРТ';document.getElementById('startBtn').className='btn-start';currentSpeed=0;currentLimit=currentRoute?currentRoute.limit:120;notified.clear();stopStopTimer();}
 function openTempPanel(){document.getElementById('tempPanel').style.display='block';renderTempList();}
 function closeTempPanel(){document.getElementById('tempPanel').style.display='none';}
@@ -321,6 +369,30 @@ function toggleWinter(){winterEnabled=document.getElementById('winterToggle').ch
 function openSpeedsPanel(){document.getElementById('speedsPanel').style.display='block';showSpeeds(speedsMode);}
 function closeSpeedsPanel(){document.getElementById('speedsPanel').style.display='none';}
 function showSpeeds(mode){speedsMode=mode;document.getElementById('btnPass').className=mode==='pass'?'active':'';document.getElementById('btnFreight').className=mode==='freight'?'active':'';var data=SPEEDS_DATA[currentKey];if(!data){document.getElementById('speedsContent').innerHTML='<div style="text-align:center;color:#8899aa;padding:20px">Таблица скоростей для этого маршрута ещё не заполнена</div>';return;}var html='<table class="speeds-table"><thead><tr><th>УЧАСТОК</th><th>КМ+ПК</th><th>'+(mode==='pass'?'ПАСС':'ГРУЗ')+'</th><th>ПРИМ.</th></tr></thead><tbody>';data.forEach(function(row){var cls=row.note.indexOf('КРИВ')>=0||row.note.indexOf('МОСТ')>=0?' class="highlight"':'';var val=mode==='pass'?row.pass:row.freight;html+='<tr'+cls+'><td><b>'+row.s+'</b></td><td>'+row.km+'</td><td>'+val+'</td><td>'+row.note+'</td></tr>';});html+='</tbody></table>';document.getElementById('speedsContent').innerHTML=html;}
+
+// ⭐ КАЛИБРОВКА
+function openCalibPanel(){
+    document.getElementById('calibPanel').style.display='block';
+    document.getElementById('calibGpsKm').textContent=lastRawKm!==null?fmtKm(lastRawKm):'---';
+    document.getElementById('calibCorrectedKm').textContent=lastCalibratedKm!==null?fmtKm(lastCalibratedKm):'---';
+    document.getElementById('calibOffset').textContent=(calibrationOffset>=0?'+':'')+calibrationOffset.toFixed(2)+' км';
+    if(lastCalibratedKm!==null){
+        document.getElementById('calibKm').value=lastCalibratedKm.toFixed(1);
+    }
+}
+function closeCalibPanel(){document.getElementById('calibPanel').style.display='none';}
+function applyCalibration(){
+    var newKm=parseFloat(document.getElementById('calibKm').value);
+    if(isNaN(newKm)){showToast('⚠️ Введите км','speed');return;}
+    if(lastRawKm===null){showToast('⚠️ Сначала получите GPS','speed');return;}
+    calibrationOffset=newKm-lastRawKm;
+    saveCalibration();
+    showToast('🎯 Калибровка: поправка '+(calibrationOffset>=0?'+':'')+calibrationOffset.toFixed(2)+' км','station');
+    vibrate([200,100,200]);
+    updateAll();
+    closeCalibPanel();
+}
+
 loadTempRestrictions();initSpeedometer();animateSpeedometer();
 </script>
 </body>
