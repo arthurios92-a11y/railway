@@ -103,16 +103,16 @@ body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:
 <path id="bgArc" d="" fill="none" stroke="#1e3a5f" stroke-width="16" stroke-linecap="round"/>
 <path id="colArc" d="" fill="none" stroke="url(#arcGrad)" stroke-width="16" stroke-linecap="round"/>
 <g id="ticks"></g>
-<g id="numbers" font-family="sans-serif" font-size="14" fill="#8899aa" text-anchor="middle" font-weight="600"></g>
+<g id="numbers" font-family="sans-serif" font-size="13" fill="#8899aa" text-anchor="middle" font-weight="600"></g>
 <circle id="redMark" cx="0" cy="0" r="8" fill="#f44336" stroke="#fff" stroke-width="2"/>
 <line id="needle" x1="150" y1="170" x2="150" y2="170" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
 <circle cx="150" cy="170" r="10" fill="#4fc3f7" stroke="#fff" stroke-width="2"/>
-<!-- Цифра 1: фактическая скорость (левая часть) -->
-<text id="actualSpeedText" x="60" y="80" font-family="sans-serif" font-size="32" fill="#fff" font-weight="700" text-anchor="middle">0</text>
-<!-- Цифра 2: допустимая скорость (правая часть) -->
-<text id="limitSpeedText" x="240" y="80" font-family="sans-serif" font-size="32" fill="#4fc3f7" font-weight="700" text-anchor="middle">120</text>
-<!-- Цифра 3: тип светофора (внизу) -->
-<text id="sigTypeText" x="150" y="195" font-family="sans-serif" font-size="18" fill="#4caf50" font-weight="700" text-anchor="middle">---</text>
+<!-- Цифра 1: фактическая скорость (левый верхний угол, подальше от дуги) -->
+<text id="actualSpeedText" x="20" y="55" font-family="sans-serif" font-size="38" fill="#fff" font-weight="800" text-anchor="start">0</text>
+<!-- Цифра 2: допустимая скорость (правый верхний угол, подальше от дуги) -->
+<text id="limitSpeedText" x="280" y="55" font-family="sans-serif" font-size="38" fill="#4fc3f7" font-weight="800" text-anchor="end">120</text>
+<!-- Цифра 3: тип светофора (внизу по центру) -->
+<text id="sigTypeText" x="150" y="195" font-family="sans-serif" font-size="20" fill="#4caf50" font-weight="700" text-anchor="middle">---</text>
 </svg>
 </div>
 <div class="bottom-grid">
@@ -160,23 +160,24 @@ function loadTempRestrictions(){try{var s=localStorage.getItem('temp_rest');if(s
 function saveTempRestrictions(){try{localStorage.setItem('temp_rest',JSON.stringify(tempRestrictions));}catch(e){}updateTempCount();}
 function saveWinterState(){try{localStorage.setItem('winter_enabled',winterEnabled?'true':'false');}catch(e){}}
 function updateTempCount(){var c=0;if(currentKey)tempRestrictions.forEach(function(t){if(t.route===currentKey)c++;});}
-var MAX_SPEED=160;var currentSpeed=0,displaySpeed=0;var currentLimit=120,displayLimit=120;
-var CX=150,CY=170,R=130;
+var MAX_SPEED=125;var currentSpeed=0,displaySpeed=0;var currentLimit=120,displayLimit=120;
+var CX=150,CY=170,R=120;
 function initSpeedometer(){
 var ticksG=document.getElementById('ticks');var numsG=document.getElementById('numbers');
 var bgPath='M '+(CX+R)+' '+CY+' A '+R+' '+R+' 0 0 0 '+(CX-R)+' '+CY;
 document.getElementById('bgArc').setAttribute('d',bgPath);
 document.getElementById('colArc').setAttribute('d',bgPath);
-for(var i=0;i<=MAX_SPEED;i+=10){
+var step=MAX_SPEED<=100?10:25;
+for(var i=0;i<=MAX_SPEED;i+=5){
 var angle=Math.PI-(i/MAX_SPEED)*Math.PI;
 var x1=CX+(R-18)*Math.cos(angle);var y1=CY-(R-18)*Math.sin(angle);
 var x2=CX+(R-6)*Math.cos(angle);var y2=CY-(R-6)*Math.sin(angle);
-var xn=CX+(R-32)*Math.cos(angle);var yn=CY-(R-32)*Math.sin(angle);
+var xn=CX+(R-34)*Math.cos(angle);var yn=CY-(R-34)*Math.sin(angle);
 var line=document.createElementNS('http://www.w3.org/2000/svg','line');
 line.setAttribute('x1',x1);line.setAttribute('y1',y1);line.setAttribute('x2',x2);line.setAttribute('y2',y2);
-line.setAttribute('stroke',i%20===0?'#fff':'#8899aa');line.setAttribute('stroke-width',i%20===0?3:1);
+line.setAttribute('stroke',i%step===0?'#fff':'#8899aa');line.setAttribute('stroke-width',i%step===0?3:1);
 ticksG.appendChild(line);
-if(i%10===0){var txt=document.createElementNS('http://www.w3.org/2000/svg','text');txt.setAttribute('x',xn);txt.setAttribute('y',yn+5);txt.textContent=i;numsG.appendChild(txt);}
+if(i%step===0){var txt=document.createElementNS('http://www.w3.org/2000/svg','text');txt.setAttribute('x',xn);txt.setAttribute('y',yn+5);txt.textContent=i;numsG.appendChild(txt);}
 }
 }
 function speedToXY(speed){var s=Math.max(0,Math.min(speed,MAX_SPEED));var angle=Math.PI-(s/MAX_SPEED)*Math.PI;return {x:CX+(R-6)*Math.cos(angle),y:CY-(R-6)*Math.sin(angle)};}
@@ -198,15 +199,7 @@ function beep(f){try{var x=new(window.AudioContext||window.webkitAudioContext)()
 function vibrate(p){if(navigator.vibrate)navigator.vibrate(p);}
 function buildCum(pts){var cum=[0];for(var i=1;i<pts.length;i++)cum.push(cum[i-1]+hav(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1]));return cum;}
 function fmtKm(km){var k=Math.floor(km),pk=Math.round((km-k)*10);return k+'км'+pk+'пк';}
-function fmtDist(meters){
-if(meters>=1000){
-var km=Math.floor(meters/1000);
-var m=Math.round(meters%1000);
-return km+' км '+m+' м';
-}else{
-return Math.round(meters)+' м';
-}
-}
+function fmtDist(meters){if(meters>=1000){var km=Math.floor(meters/1000);var m=Math.round(meters%1000);return km+' км '+m+' м';}else{return Math.round(meters)+' м';}}
 function getCurrentKm(pts,cum,ks,la,lo){if(!pts||pts.length<2)return null;var minDist=1e9,minIdx=0;for(var i=0;i<pts.length;i++){var d=hav(la,lo,pts[i][0],pts[i][1]);if(d<minDist){minDist=d;minIdx=i;}}var distAlong=cum[minIdx];var totalDist=cum[cum.length-1];if(totalDist===0)return ks[0];var frac=distAlong/totalDist;return ks[0]+frac*(ks[1]-ks[0]);}
 function isAhead(objKm,currentKm,ks){if(ks[1]<ks[0]){return objKm<currentKm;}else{return objKm>currentKm;}}
 var stopTimerStart=null,stopTimerInterval=null;
@@ -220,29 +213,14 @@ function start(){if(!navigator.geolocation){alert('Нет GPS');return;}watchId=
 function ok(p){la=p.coords.latitude;lo=p.coords.longitude;var s=p.coords.speed?p.coords.speed*3.6:0;currentSpeed=s;checkStopTimer(s);updateAll();}
 function bad(e){if(e.code==1)alert('Доступ запрещён');}
 function checkStopTimer(speed){if(!currentRoute)return;var tc=trackCumCache[currentKey];if(!tc||!tc.pts||!tc.cum)return;var currentKm=getCurrentKm(tc.pts,tc.cum,currentRoute.km,la,lo);if(currentKm===null)return;var nearestSt=null,nearestDist=1e9;currentRoute.stations.forEach(function(s){var dist=Math.abs(s.km-currentKm);if(dist<nearestDist){nearestDist=dist;nearestSt=s;}});if(speed<2&&nearestDist<1.5){if(!stoppedAtStation||stoppedAtStation!==nearestSt.n){stoppedAtStation=nearestSt.n;stoppedSince=Date.now();startStopTimer(nearestSt.n);}}else if(speed>=5){if(stoppedAtStation){var elapsed=Math.floor((Date.now()-stoppedSince)/1000);if(elapsed>30){showToast('⏱️ '+stoppedAtStation+': '+Math.floor(elapsed/60)+' мин','station');}}stoppedAtStation=null;stoppedSince=null;stopStopTimer();}}
-function getSigTypeName(type){
-if(type==='entry')return 'вх';
-if(type==='exit')return 'вых';
-if(type==='route')return 'марш';
-if(type==='warning')return 'предупр';
-if(type==='also')return 'знак';
-return 'прох';
-}
+function getSigTypeName(type){if(type==='entry')return 'вх';if(type==='exit')return 'вых';if(type==='route')return 'марш';if(type==='warning')return 'предупр';if(type==='also')return 'знак';return 'прох';}
 function updateAll(){if(!la||!currentKey)return;var tc=trackCumCache[currentKey];if(!tc||!tc.pts||!tc.cum)return;var currentKm=getCurrentKm(tc.pts,tc.cum,currentRoute.km,la,lo);if(currentKm===null)return;var ks=currentRoute.km;
-var kmStr=fmtKm(currentKm);
-document.getElementById('currentKm').textContent=kmStr;
+document.getElementById('currentKm').textContent=fmtKm(currentKm);
 var nextSt=null,nextStDist=1e9;currentRoute.stations.forEach(function(s){if(isAhead(s.km,currentKm,ks)){var dist=Math.abs(s.km-currentKm);if(dist<nextStDist){nextStDist=dist;nextSt=s;}}});
 if(nextSt){var distText=fmtDist(nextStDist*1000);document.getElementById('nextStation').innerHTML=nextSt.n+'<span class="sub">'+distText+'</span>';if(nextStDist<=2&&!notified.has('st_'+nextSt.n)){notified.add('st_'+nextSt.n);showToast('🚉 '+nextSt.n,'station');vibrate([200,100,200]);beep(700);}}else{document.getElementById('nextStation').innerHTML='КОНЕЦ<span class="sub">---</span>';}
 var sigList=currentRoute.sig||[];var lastPassed=null,nextSig=null;for(var i=0;i<sigList.length;i++){var s=sigList[i];if(!isAhead(s.km,currentKm,ks)&&Math.abs(s.km-currentKm)>0.05){lastPassed=s;}else if(isAhead(s.km,currentKm,ks)&&!nextSig){nextSig=s;}}
 var sigTypeText='---';
-if(nextSig){
-var typeName=getSigTypeName(nextSig.type);
-if(nextSig.type==='also'){
-sigTypeText='знак '+nextSig.n.replace('Знак ','');
-}else{
-sigTypeText=typeName+' '+nextSig.n;
-}
-}
+if(nextSig){var typeName=getSigTypeName(nextSig.type);if(nextSig.type==='also'){sigTypeText='знак '+nextSig.n.replace('Знак ','');}else{sigTypeText=typeName+' '+nextSig.n;}}
 document.getElementById('sigTypeText').textContent=sigTypeText;
 if(lastPassed){lastStationName=lastPassed.station||lastStationName;}
 if(lastStationName){document.getElementById('lastStation').textContent=lastStationName;}
