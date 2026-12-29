@@ -4,52 +4,51 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>ЖД Навигатор КЛУБ</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<title>ЖД Навигатор</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,sans-serif;background:#0a0e14;color:#fff;overflow:hidden;height:100vh}
-#map{width:100%;height:100vh;z-index:1}
-.panel{position:fixed;top:0;left:0;right:0;background:rgba(10,14,20,0.95);padding:10px;z-index:1000;backdrop-filter:blur(10px);border-bottom:1px solid #1a2332;max-height:50vh;overflow-y:auto}
-.speed{font-size:36px;font-weight:800;color:#00ff88;text-align:center;font-family:monospace}
-.speed-label{text-align:center;color:#888;font-size:10px;margin-top:-2px}
-.next{background:#1a2332;border-radius:8px;padding:8px;margin-top:6px;border-left:4px solid #00aaff}
-.next .name{font-size:14px;font-weight:700}
-.next .dist{font-size:18px;color:#00ff88;font-weight:800;font-family:monospace}
-.next .desc{font-size:10px;color:#888}
-.klub-display{background:#001a00;border:2px solid #00ff00;border-radius:8px;padding:8px;margin-top:6px;font-family:monospace}
-.klub-km{font-size:24px;font-weight:800;color:#00ff00;text-align:center;text-shadow:0 0 8px #00ff00}
-.klub-objects{margin-top:6px;font-size:12px;max-height:100px;overflow-y:auto}
-.klub-obj{padding:3px 6px;margin-bottom:2px;border-radius:4px;display:flex;justify-content:space-between;align-items:center}
-.klub-obj.p1{background:#3a3a00;color:#ffff00;border-left:3px solid #ffff00}
-.klub-obj.p2{background:#3a2000;color:#ffaa00;border-left:3px solid #ffaa00}
-.klub-obj.t{background:#3a0000;color:#ff3b3b;border-left:3px solid #ff3b3b;animation:blink 0.5s infinite}
-.klub-obj.ok{background:#003a00;color:#00ff88;border-left:3px solid #00ff88}
-.klub-obj.temp{background:#3a2a00;color:#ffdd00;border-left:3px solid #ffdd00}
-@keyframes blink{50%{opacity:0.4}}
-.speed-info{background:#1a2332;border-radius:8px;padding:8px;margin-top:6px;border-left:4px solid #ff8800}
-.speed-info .current{font-size:15px;font-weight:700;color:#00ff88}
-.speed-info .next-speed{font-size:13px;color:#ffaa00;margin-top:3px}
-.signal-info{background:#1a2332;border-radius:8px;padding:8px;margin-top:6px;border-left:4px solid #00ff88;display:none}
-.signal-info .passed{font-size:13px;color:#88ff88;margin-bottom:3px}
-.signal-info .next-sig{font-size:15px;font-weight:700;color:#00ff88}
-.controls{position:fixed;bottom:15px;left:12px;right:12px;z-index:1000;display:flex;gap:6px}
-button{flex:1;padding:12px;border:none;border-radius:10px;font-size:13px;font-weight:700;color:#fff;cursor:pointer}
-.btn-start{background:#00aaff}.btn-stop{background:#ff3b3b}.btn-temp{background:#ffaa00;color:#000}
+body{font-family:-apple-system,sans-serif;background:#0a0e14;color:#fff;height:100vh;overflow:hidden}
+.container{height:100vh;display:flex;flex-direction:column;padding:8px}
+
+/* Заголовок маршрута */
+.route-header{background:#1a2332;border-radius:10px;padding:10px;text-align:center;margin-bottom:8px;border-left:4px solid #00aaff}
+.route-header h2{font-size:16px;color:#00aaff}
+
+/* Основная карточка */
+.main-card{background:#1a2332;border-radius:10px;padding:12px;margin-bottom:8px;flex:1;overflow-y:auto}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #2a3342}
+.info-row:last-child{border-bottom:none}
+.info-label{color:#888;font-size:12px;flex:1}
+.info-value{color:#00ff88;font-size:16px;font-weight:700;font-family:monospace;text-align:right;flex:2}
+.info-value.large{font-size:28px;color:#00ff88}
+.info-value.warning{color:#ffaa00}
+.info-value.danger{color:#ff3b3b;animation:pulse 1s infinite}
+.info-value.station{color:#00aaff}
+.info-value.signal{color:#00ff88}
+
+@keyframes pulse{50%{opacity:0.5}}
+
+/* Скорость большая */
+.speed-block{background:#001a00;border:2px solid #00ff00;border-radius:10px;padding:15px;text-align:center;margin-bottom:8px}
+.speed-value{font-size:48px;font-weight:800;color:#00ff88;font-family:monospace;text-shadow:0 0 10px #00ff88}
+.speed-label{color:#888;font-size:11px;margin-top:2px}
+.speed-limit{color:#ffaa00;font-size:14px;margin-top:5px}
+
+/* Кнопки */
+.controls{display:flex;gap:8px;margin-top:8px}
+button{flex:1;padding:14px;border:none;border-radius:10px;font-size:14px;font-weight:700;color:#fff;cursor:pointer}
+.btn-start{background:#00aaff}
+.btn-stop{background:#ff3b3b}
 button:active{transform:scale(0.97)}
-.legend{position:fixed;bottom:80px;right:10px;background:rgba(10,14,20,0.9);padding:6px;border-radius:8px;font-size:9px;z-index:1000;backdrop-filter:blur(10px);max-width:140px}
-.legend-item{display:flex;align-items:center;gap:4px;margin-bottom:2px}
-.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.map-switch{position:fixed;top:140px;right:10px;z-index:1000;display:flex;flex-direction:column;gap:4px}
-.map-btn{background:rgba(10,14,20,0.9);color:#fff;border:1px solid #333;padding:6px 10px;border-radius:6px;font-size:10px;cursor:pointer;backdrop-filter:blur(10px)}
-.map-btn.active{background:#00aaff;border-color:#00aaff}
-.route-select{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(10,14,20,0.98);padding:18px;border-radius:14px;z-index:2000;width:90%;max-width:380px;border:1px solid #333}
-.route-select h2{text-align:center;margin-bottom:12px;font-size:18px}
-.route-btn{width:100%;padding:14px;margin-bottom:8px;border:none;border-radius:8px;font-size:14px;font-weight:700;color:#fff;background:#1a2332;cursor:pointer;border:1px solid #333}
-.route-btn:active{transform:scale(0.97);background:#00aaff}
-.hidden{display:none!important}
-.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#1a2332;color:#fff;padding:12px 18px;border-radius:18px;font-size:13px;font-weight:700;z-index:1500;display:none;border:2px solid #333;text-align:center;max-width:90%}
+
+/* Выбор маршрута */
+.route-select{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(10,14,20,0.98);z-index:2000;display:flex;flex-direction:column;justify-content:center;padding:20px}
+.route-select h2{text-align:center;margin-bottom:20px;font-size:20px;color:#00aaff}
+.route-btn{width:100%;padding:16px;margin-bottom:10px;border:1px solid #333;border-radius:10px;font-size:15px;font-weight:700;color:#fff;background:#1a2332;cursor:pointer}
+.route-btn:active{background:#00aaff}
+
+/* Тост */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1a2332;color:#fff;padding:12px 18px;border-radius:18px;font-size:13px;font-weight:700;z-index:1500;display:none;border:2px solid #333;text-align:center;max-width:90%}
 .toast.show{display:block;animation:fadeIn 0.3s}
 .toast.neutral{border-color:#ff3b3b;background:#3a0d0d}
 .toast.brake{border-color:#aa55ff;background:#2a0d3a}
@@ -58,81 +57,106 @@ button:active{transform:scale(0.97)}
 .toast.winter{border-color:#00ffff;background:#0d3a3a}
 .toast.temp{border-color:#ffaa00;background:#3a2a00}
 @keyframes fadeIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
-.log{position:fixed;bottom:60px;left:10px;right:10px;background:rgba(0,0,0,0.85);border-radius:8px;padding:6px;font-family:monospace;font-size:10px;max-height:60px;overflow-y:auto;z-index:900;display:none}
-.log div{margin-bottom:1px}.ok{color:#00ff88}.err{color:#ff3b3b}.info{color:#00aaff}.warn{color:#ffaa00}
 
 /* Панель временных ограничений */
-.temp-panel{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);z-index:3000;padding:20px;overflow-y:auto}
-.temp-panel h2{color:#ffaa00;margin-bottom:15px;text-align:center}
-.temp-form{background:#1a2332;padding:15px;border-radius:10px;margin-bottom:15px}
-.temp-form label{display:block;color:#888;font-size:12px;margin-bottom:4px;margin-top:10px}
-.temp-form input,.temp-form select,.temp-form textarea{width:100%;padding:10px;background:#0a0e14;border:1px solid #333;border-radius:6px;color:#fff;font-size:14px}
-.temp-form textarea{resize:vertical;min-height:50px}
-.temp-list{background:#1a2332;padding:10px;border-radius:10px;max-height:40vh;overflow-y:auto}
-.temp-item{background:#0a0e14;padding:10px;border-radius:6px;margin-bottom:8px;border-left:4px solid #ffaa00}
-.temp-item .route{color:#00aaff;font-size:11px}
-.temp-item .km{color:#ffaa00;font-weight:700;font-size:14px}
-.temp-item .speed{color:#ff3b3b;font-weight:700;font-size:16px}
-.temp-item .reason{color:#888;font-size:11px;margin-top:3px}
-.temp-item .date{color:#666;font-size:10px;margin-top:3px}
-.temp-item .actions{margin-top:6px;display:flex;gap:6px}
-.temp-item button{padding:6px 10px;font-size:11px;border-radius:4px}
+.temp-panel{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.95);z-index:3000;padding:15px;overflow-y:auto}
+.temp-panel h2{color:#ffaa00;margin-bottom:12px;text-align:center;font-size:18px}
+.temp-form{background:#1a2332;padding:12px;border-radius:8px;margin-bottom:12px}
+.temp-form label{display:block;color:#888;font-size:11px;margin-bottom:3px;margin-top:8px}
+.temp-form input,.temp-form select,.temp-form textarea{width:100%;padding:8px;background:#0a0e14;border:1px solid #333;border-radius:5px;color:#fff;font-size:13px}
+.temp-form textarea{resize:vertical;min-height:40px}
+.temp-list{background:#1a2332;padding:8px;border-radius:8px;max-height:40vh;overflow-y:auto}
+.temp-item{background:#0a0e14;padding:8px;border-radius:5px;margin-bottom:6px;border-left:3px solid #ffaa00}
+.temp-item .route{color:#00aaff;font-size:10px}
+.temp-item .km{color:#ffaa00;font-weight:700;font-size:12px}
+.temp-item .speed{color:#ff3b3b;font-weight:700;font-size:14px}
+.temp-item .reason{color:#888;font-size:10px;margin-top:2px}
+.temp-item button{padding:5px 8px;font-size:10px;border-radius:3px;margin-top:4px}
 .btn-del{background:#ff3b3b}
-.btn-close{background:#333;margin-top:10px;width:100%}
-.btn-clear{background:#ff3b3b;margin-top:10px;width:100%}
-.btn-add{background:#00ff88;color:#000;margin-top:10px;width:100%}
-.temp-count{background:#ffaa00;color:#000;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;margin-left:6px}
+.btn-close{background:#333;margin-top:8px;width:100%}
+.btn-clear{background:#ff3b3b;margin-top:8px;width:100%}
+.btn-add{background:#00ff88;color:#000;margin-top:8px;width:100%}
+.temp-count{background:#ffaa00;color:#000;padding:2px 6px;border-radius:8px;font-size:10px;font-weight:700;margin-left:4px}
 </style>
 </head>
 <body>
-<div id="map"></div>
-<div class="panel hidden" id="mainPanel">
-<div class="speed" id="speed">0</div>
-<div class="speed-label">км/ч</div>
-<div class="next"><div class="name" id="pname">Нажмите старт</div><div class="dist" id="pdist">--- м</div><div class="desc" id="pdesc"></div></div>
-<div class="klub-display" id="klubDisplay" style="display:none">
-<div class="klub-km" id="klubKm">---км---пк</div>
-<div class="klub-objects" id="klubObjects"></div>
-</div>
-<div class="speed-info" id="speedInfo" style="display:none">
-<div class="current" id="currentSpeed">Скорость: ---</div>
-<div class="next-speed" id="nextSpeed">Следующая: ---</div>
-</div>
-<div class="signal-info" id="signalInfo">
-<div class="passed" id="passedSignal">Пройден: ---</div>
-<div class="next-sig" id="nextSignal">Впереди: ---</div>
-</div>
-</div>
-<div class="map-switch hidden" id="mapSwitch"><button class="map-btn active" id="btnRail" onclick="switchMap('rail')">🚂 ЖД</button><button class="map-btn" id="btnRoad" onclick="switchMap('road')">🛣️ Дороги</button></div>
-<div class="controls hidden" id="controls">
-<button class="btn-start" id="startBtn">▶ НАЧАТЬ</button>
-<button class="btn-stop" id="stopBtn" style="display:none">⏹ СТОП</button>
-<button class="btn-temp" id="tempBtn">⚡ Врем.<span class="temp-count" id="tempCount">0</span></button>
-</div>
-<div class="legend hidden" id="legend">
-<div class="legend-item"><div class="legend-dot" style="background:#00aaff"></div>Станции</div>
-<div class="legend-item"><div class="legend-dot" style="background:#00ff88"></div>Светофоры</div>
-<div class="legend-item"><div class="legend-dot" style="background:#ff00ff"></div>Маршрутные</div>
-<div class="legend-item"><div class="legend-dot" style="background:#ff8800"></div>Переезды</div>
-<div class="legend-item"><div class="legend-dot" style="background:#ff3b3b"></div>Ограничения</div>
-<div class="legend-item"><div class="legend-dot" style="background:#aa55ff"></div>Проба тормозов</div>
-<div class="legend-item"><div class="legend-dot" style="background:#00ffff;border:2px solid #fff"></div>❄️ Зимняя ПТ</div>
-<div class="legend-item"><div class="legend-dot" style="background:#ff0000;border:2px solid #fff"></div>⚡ Нейтраль</div>
-<div class="legend-item"><div class="legend-dot" style="background:#ffff00;border:2px solid #000"></div>⚠️ Временное</div>
-</div>
-<div class="log" id="log"></div>
-<div class="route-select" id="routeSelect"><h2>🚂 Выберите маршрут</h2>
+
+<!-- Выбор маршрута -->
+<div class="route-select" id="routeSelect">
+<h2>🚂 Выберите маршрут</h2>
 <button class="route-btn" onclick="selectRoute('lun-gom')">Лунинец → Гомель</button>
 <button class="route-btn" onclick="selectRoute('gom-lun')">Гомель → Лунинец</button>
 <button class="route-btn" onclick="selectRoute('gom-min')">Гомель → Минск ⚡</button>
 <button class="route-btn" onclick="selectRoute('min-gom')">Минск → Гомель ⚡</button>
 <button class="route-btn" onclick="selectRoute('gom-orsh')">Гомель → Орша</button>
-<button class="route-btn" onclick="selectRoute('orsh-gom')">Орша → Гомель</button></div>
-<div class="toast" id="toast"></div>
+<button class="route-btn" onclick="selectRoute('orsh-gom')">Орша → Гомель</button>
+</div>
+
+<!-- Основной интерфейс -->
+<div class="container hidden" id="mainContainer">
+<div class="route-header">
+<h2 id="routeName">Маршрут</h2>
+</div>
+
+<div class="speed-block">
+<div class="speed-value" id="speed">0</div>
+<div class="speed-label">км/ч</div>
+<div class="speed-limit" id="speedLimit">Допустимая: 120 км/ч</div>
+</div>
+
+<div class="main-card">
+<div class="info-row">
+<div class="info-label">📍 Текущий км</div>
+<div class="info-value" id="currentKm">---км---пк</div>
+</div>
+<div class="info-row">
+<div class="info-label">🚉 Следующая станция</div>
+<div class="info-value station" id="nextStation">---</div>
+</div>
+<div class="info-row">
+<div class="info-label">📏 Расстояние</div>
+<div class="info-value" id="stationDist">--- м</div>
+</div>
+<div class="info-row">
+<div class="info-label">✅ Пройден светофор</div>
+<div class="info-value signal" id="passedSignal">---</div>
+</div>
+<div class="info-row">
+<div class="info-label">🚦 Впереди светофор</div>
+<div class="info-value signal" id="nextSignal">---</div>
+</div>
+<div class="info-row">
+<div class="info-label">⚠️ Ограничение скорости</div>
+<div class="info-value warning" id="nextWarning">---</div>
+</div>
+<div class="info-row">
+<div class="info-label">🛑 Проба тормозов</div>
+<div class="info-value danger" id="nextBrake">---</div>
+</div>
+<div class="info-row">
+<div class="info-label">❄️ Зимняя проверка</div>
+<div class="info-value" id="nextWinter" style="color:#00ffff">---</div>
+</div>
+<div class="info-row">
+<div class="info-label">⚡ Нейтраль / ТП</div>
+<div class="info-value" id="nextNeutral" style="color:#ff0000">---</div>
+</div>
+<div class="info-row">
+<div class="info-label">⚠️ Временное огр.</div>
+<div class="info-value" id="nextTemp" style="color:#ffaa00">---</div>
+</div>
+</div>
+
+<div class="controls">
+<button class="btn-start" id="startBtn">▶ СТАРТ</button>
+<button class="btn-stop" id="stopBtn" style="display:none">⏹ СТОП</button>
+<button class="btn-temp" id="tempBtn" style="background:#ffaa00;color:#000">⚡<span class="temp-count" id="tempCount">0</span></button>
+</div>
+</div>
 
 <!-- Панель временных ограничений -->
 <div class="temp-panel hidden" id="tempPanel">
-<h2>⚡ Временные ограничения скорости</h2>
+<h2>⚡ Временные ограничения</h2>
 <div class="temp-form">
 <label>Маршрут:</label>
 <select id="tempRoute">
@@ -147,24 +171,20 @@ button:active{transform:scale(0.97)}
 <input type="number" id="tempFromKm" step="0.1" placeholder="например 245.5">
 <label>Км конца:</label>
 <input type="number" id="tempToKm" step="0.1" placeholder="например 246.5">
-<label>Допустимая скорость (км/ч):</label>
+<label>Скорость (км/ч):</label>
 <input type="number" id="tempSpeed" placeholder="например 60">
 <label>Причина:</label>
-<textarea id="tempReason" placeholder="например: ремонт пути, паводок, снег"></textarea>
-<button class="btn-add" onclick="addTempRestriction()">➕ Добавить ограничение</button>
+<textarea id="tempReason" placeholder="ремонт пути, снег..."></textarea>
+<button class="btn-add" onclick="addTempRestriction()">➕ Добавить</button>
 </div>
 <div class="temp-list" id="tempList"></div>
 <button class="btn-clear" onclick="clearAllTemp()">🗑️ Очистить все</button>
 <button class="btn-close" onclick="closeTempPanel()">✖ Закрыть</button>
 </div>
 
-<script>
-var map=L.map('map',{zoomControl:false}).setView([52.25,28.5],9);
-var railLayer=L.tileLayer('https://tile.openrailwaymap.org/standard/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenRailwayMap'});
-var roadLayer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
-railLayer.addTo(map);var currentMapType='rail';L.control.zoom({position:'topright'}).addTo(map);
-function switchMap(t){if(t===currentMapType)return;map.removeLayer(currentMapType==='rail'?railLayer:roadLayer);(t==='rail'?railLayer:roadLayer).addTo(map);currentMapType=t;document.getElementById('btnRail').className='map-btn'+(t==='rail'?' active':'');document.getElementById('btnRoad').className='map-btn'+(t==='road'?' active':'');}
+<div class="toast" id="toast"></div>
 
+<script>
 // ===== GPS-ТРЕКИ =====
 var TRACKS={
 'gom-min':[[52.4334,30.9903],[52.4476,30.9890],[52.4682,30.9788],[52.4783,30.9737],[52.5073,30.9571],[52.5337,30.9313],[52.5605,30.9022],[52.5905,30.8324],[52.6086,30.7929],[52.6251,30.7573],[52.6474,30.7087],[52.6653,30.6697],[52.6806,30.6373],[52.7145,30.5638],[52.7549,30.4750],[52.7962,30.3824],[52.8403,30.2796],[52.8525,30.1954],[52.8618,30.1453],[52.8855,30.0756],[52.8904,30.0088],[52.9113,29.9235],[52.9203,29.9031],[52.9232,29.8855],[52.9364,29.8533],[52.9454,29.8154],[52.9524,29.7825],[52.9648,29.7584],[52.9796,29.7258],[52.9855,29.7127],[53.0099,29.6582],[53.0230,29.5880],[53.0342,29.5462],[53.0475,29.4970],[53.0510,29.4732],[53.0607,29.4351],[53.1014,29.3471],[53.1304,29.2674],[53.1527,29.1631],[53.1713,29.0928],[53.1881,29.0127],[53.2124,28.9430],[53.2272,28.9114],[53.2403,28.8951],[53.2530,28.8673],[53.2576,28.8230],[53.3137,28.5982],[53.3181,28.5829],[53.3230,28.5662],[53.3459,28.5116],[53.4127,28.2611],[53.4351,28.2322],[53.5020,28.1437],[53.5081,28.1437],[53.5158,28.1396],[53.5255,28.1340],[53.5480,28.0635],[53.5769,27.9184],[53.5985,27.8534],[53.6243,27.8220],[53.6659,27.7540],[53.7161,27.7050],[53.7314,27.6888],[53.7395,27.6893],[53.7733,27.6414],[53.7902,27.5923],[53.8127,27.5768],[53.8334,27.5634],[53.8464,27.5554],[53.8709,27.5617],[53.8813,27.5630],[53.8858,27.5630],[53.8897,27.5530],[53.8905,27.5505],[53.8910,27.5464]],
@@ -175,558 +195,572 @@ TRACKS['min-gom']=TRACKS['gom-min'].slice().reverse();
 TRACKS['orsh-gom']=TRACKS['gom-orsh'].slice().reverse();
 TRACKS['gom-lun']=TRACKS['lun-gom'].slice().reverse();
 
-// ===== НЕЙТРАЛЬНЫЕ ВСТАВКИ =====
+// ===== НЕЙТРАЛИ =====
 var NEUTRAL={
 'gom-min':[{km:211.1,t:'neutral'},{km:243.8,t:'neutral'},{km:277.6,t:'neutral'},{km:287.5,t:'panto'},{km:290.2,t:'neutral'},{km:321.4,t:'neutral'},{km:359.4,t:'neutral'},{km:379.3,t:'neutral'},{km:394.9,t:'neutral'},{km:431.4,t:'neutral'},{km:453.2,t:'neutral'},{km:490.1,t:'neutral'}],
 'min-gom':[{km:490.5,t:'neutral'},{km:453.6,t:'neutral'},{km:431.9,t:'neutral'},{km:395.4,t:'neutral'},{km:379.8,t:'neutral'},{km:359.9,t:'neutral'},{km:321.9,t:'neutral'},{km:290.8,t:'neutral'},{km:287.9,t:'panto'},{km:278.1,t:'neutral'},{km:244.3,t:'neutral'},{km:211.7,t:'neutral'}]
 };
 
-// ===== СВЕТОФОРЫ =====
-var SIG_GM=[
-{km:196.4,n:'НМ1-6',type:'route'},{km:197.2,n:'ЧН Гомель',type:'exit'},
-{km:198.0,n:'НМ9А',type:'route'},{km:200.4,n:'НМ9В',type:'route'},
-{km:200.4,n:'Н Светоч',type:'entry'},{km:203.0,n:'НМ9Д',type:'route'},
-{km:204.3,n:'1',type:'pass'},{km:205.0,n:'Н Гомель-Сев',type:'entry'},
-{km:207.0,n:'Н1',type:'exit'},{km:208.4,n:'Н 8.4 КТУ',type:'route'},
-{km:208.4,n:'Ч',type:'exit'},{km:209.0,n:'Н 25→50 Гц',type:'freq'},
-{km:209.5,n:'Н 285.5',type:'route'},{km:285.5,n:'Ч2',type:'exit'},
-{km:286.0,n:'НМ1',type:'route'},{km:287.0,n:'ЧМ2',type:'route'},
-{km:206.7,n:'НН Костюковка',type:'entry'},{km:208.3,n:'ЧН Костюковка',type:'exit'},
-{km:209.1,n:'ЧН209',type:'pass'},
-{km:210.2,n:'НН Лазурная',type:'entry'},{km:213.5,n:'НН213',type:'pass'},
-{km:214.8,n:'ЧН Лазурная',type:'exit'},
-{km:216.1,n:'НН Уза',type:'entry'},{km:219.6,n:'НН219',type:'pass'},
-{km:220.6,n:'ЧН Уза',type:'exit'},
-{km:239.5,n:'НН Буда-Кош',type:'entry'},{km:242.5,n:'НН242',type:'pass'},
-{km:243.2,n:'ЧН Буда-Кош',type:'exit'},
-{km:248.2,n:'НН Салтановка',type:'entry'},{km:255.5,n:'НН255',type:'pass'},
-{km:258.6,n:'ЧН258',type:'pass'},{km:265.7,n:'ЧН265',type:'pass'},
-{km:270.9,n:'НН Хальч',type:'entry'},{km:272.6,n:'ЧН Хальч',type:'exit'},
-{km:281.6,n:'НН Жлобин',type:'entry'},{km:285.3,n:'НН285',type:'pass'},
-{km:289.5,n:'НН289',type:'pass'},{km:291.5,n:'НН291',type:'pass'},
-{km:293.7,n:'НН293',type:'pass'},{km:294.7,n:'НН294',type:'pass'},
-{km:296.4,n:'НН Красн.Берег',type:'entry'},{km:297.9,n:'НН297',type:'pass'},
-{km:299.7,n:'НН299',type:'pass'},{km:302.7,n:'НН302',type:'pass'},
-{km:307.7,n:'НН307',type:'pass'},{km:308.3,n:'НН308',type:'pass'},
-{km:314.8,n:'НН314',type:'pass'},{km:319.2,n:'НН319',type:'pass'},
-{km:320.6,n:'НН320',type:'pass'},
-{km:321.9,n:'НН Телуша',type:'entry'},{km:325.7,n:'НН325',type:'pass'},
-{km:327.4,n:'НН327',type:'pass'},{km:327.8,n:'НН327.8',type:'pass'},
-{km:328.8,n:'НН328',type:'pass'},{km:330.3,n:'НН330',type:'pass'},
-{km:331.1,n:'НН331',type:'pass'},{km:331.6,n:'НН331.6',type:'pass'},
-{km:335.5,n:'НН Савичи',type:'entry'},{km:342.5,n:'НН342',type:'pass'},
-{km:346.2,n:'НН346',type:'pass'},
-{km:346.1,n:'НН Березина',type:'entry'},{km:347.6,n:'НН347',type:'pass'},
-{km:349.1,n:'НН Бобруйск',type:'entry'},{km:351.5,n:'НН351',type:'pass'},
-{km:352.5,n:'НН352',type:'pass'},{km:359.4,n:'НН359',type:'pass'},
-{km:359.9,n:'НН359.9',type:'pass'},{km:360.3,n:'НН360',type:'pass'},
-{km:364.2,n:'НН Мирадино',type:'entry'},{km:369.2,n:'НН369',type:'pass'},
-{km:370.2,n:'НН370',type:'pass'},
-{km:374.4,n:'НН Татарка',type:'entry'},{km:378.1,n:'НН378',type:'pass'},
-{km:380.6,n:'НН380',type:'pass'},
-{km:382.4,n:'НН Осиповичи',type:'entry'},{km:386.4,n:'НН386',type:'pass'},
-{km:389.1,n:'НН389',type:'pass'},
-{km:397.1,n:'НН Верейцы',type:'entry'},{km:399.1,n:'НН399',type:'pass'},
-{km:401.6,n:'НН Талька',type:'entry'},{km:410.3,n:'НН410',type:'pass'},
-{km:412.1,n:'НН412',type:'pass'},{km:415.4,n:'НН415',type:'pass'},
-{km:420.1,n:'НН420',type:'pass'},{km:422.4,n:'НН422',type:'pass'},
-{km:428.7,n:'НН Пуховичи',type:'entry'},{km:431.4,n:'НН431',type:'pass'},
-{km:432.9,n:'НН432',type:'pass'},{km:437.2,n:'НН437',type:'pass'},
-{km:440.4,n:'НН440',type:'pass'},{km:446.5,n:'НН446',type:'pass'},
-{km:448.7,n:'НН448',type:'pass'},{km:450.8,n:'НН450',type:'pass'},
-{km:456.0,n:'НН Руденск',type:'entry'},{km:462.0,n:'НН462',type:'pass'},
-{km:466.0,n:'НН466',type:'pass'},{km:470.0,n:'НН470',type:'pass'},
-{km:474.0,n:'НН474',type:'pass'},
-{km:478.0,n:'НН Михановичи',type:'entry'},
-{km:483.7,n:'НН483',type:'pass'},{km:487.4,n:'НН487',type:'pass'},
-{km:489.1,n:'НН489',type:'pass'},{km:490.2,n:'НН490',type:'pass'},
-{km:491.4,n:'НН491',type:'pass'},{km:492.8,n:'НН492',type:'pass'},
-{km:495.8,n:'НН Минск-Южный',type:'pass'},{km:496.3,n:'НН496',type:'pass'}
-];
-var CR_GM=[{km:204.1,n:'Переезд 204'},{km:210.1,n:'Переезд 210'},{km:217.1,n:'Переезд 217'},
-{km:229.2,n:'Переезд 229'},{km:238.4,n:'Переезд 238'},{km:244.2,n:'Переезд 244'},
-{km:256.4,n:'Переезд 256'},{km:262.5,n:'Переезд 262'},{km:269.4,n:'Переезд 269'},
-{km:275.1,n:'Переезд 275'},{km:279.2,n:'Переезд 279'},{km:286.9,n:'Переезд 286'},
-{km:288.5,n:'Переезд 288'},{km:291.1,n:'Переезд 291'},{km:294.3,n:'Переезд 294'},
-{km:308.4,n:'Переезд 308'},{km:318.1,n:'Переезд 318'},{km:326.1,n:'Переезд 326'},
-{km:342.4,n:'Переезд 342'},{km:346.1,n:'Переезд 346'},{km:351.1,n:'Переезд 351'},
-{km:362.9,n:'Переезд 362'},{km:374.4,n:'Переезд 374'},{km:381.7,n:'Переезд 381'},
-{km:387.8,n:'Переезд 387'},{km:394.1,n:'Переезд 394'},{km:403.1,n:'Переезд 403'},
-{km:419.6,n:'Переезд 419'},{km:430.2,n:'Переезд 430'},{km:440.3,n:'Переезд 440'},
-{km:453.4,n:'Переезд 453'},{km:459.1,n:'Переезд 459'},{km:472.8,n:'Переезд 472'},
-{km:483.6,n:'Переезд 483'},{km:490.9,n:'Переезд 490'},{km:495.3,n:'Переезд 495'}];
-
-var SIG_GO=[
-{km:0,n:'НН Гомель',type:'entry'},{km:7,n:'НН Светоч',type:'entry'},
-{km:11,n:'НН Костюковка',type:'entry'},{km:18,n:'НН Лазурная',type:'entry'},
-{km:23,n:'НН Уза',type:'entry'},{km:47,n:'НН Буда-Кош',type:'entry'},
-{km:64,n:'НН Салтановка',type:'entry'},{km:76,n:'НН Хальч',type:'entry'},
-{km:87,n:'НН Жлобин',type:'entry'},{km:93,n:'НН Жлобин-Сев',type:'pass'},
-{km:101,n:'НН Лукское',type:'pass'},{km:108,n:'НН Сверково',type:'pass'},
-{km:115,n:'НН Рогачёв',type:'pass'},{km:128,n:'НН Старосельский',type:'pass'},
-{km:140,n:'НН Тощица',type:'pass'},{km:152,n:'НН Лудчицы',type:'pass'},
-{km:165,n:'НН Быхов',type:'pass'},{km:182,n:'НН Барсуки',type:'pass'},
-{km:191,n:'НН Дашковка',type:'pass'},{km:197,n:'НН Чернозёмовка',type:'pass'},
-{km:205,n:'НН Буйничи',type:'pass'},{km:212,n:'НН Могилёв-2',type:'pass'},
-{km:216,n:'НН Могилёв-1',type:'pass'},{km:236,n:'НН Лотва',type:'pass'},
-{km:243,n:'НН Рыжковичи',type:'pass'},{km:250,n:'НН Шклов',type:'pass'},
-{km:262,n:'НН Копысь',type:'pass'},{km:268,n:'НН Прокишино',type:'pass'},
-{km:276,n:'НН Червено',type:'pass'},{km:285,n:'НН Орша-Зап',type:'pass'}
-];
-var CR_GO=[{km:7,n:'Переезд Светоч'},{km:18,n:'Переезд Лазурная'},
-{km:47,n:'Переезд Буда-Кош'},{km:87,n:'Переезд Жлобин'},
-{km:115,n:'Переезд Рогачёв'},{km:140,n:'Переезд Тощица'},
-{km:165,n:'Переезд Быхов'},{km:197,n:'Переезд Чернозёмовка'},
-{km:212,n:'Переезд Могилёв'},{km:250,n:'Переезд Шклов'},
-{km:262,n:'Переезд Копысь'},{km:276,n:'Переезд Червено'},
-{km:285,n:'Переезд Орша-Зап'}];
-
+// ===== СВЕТОФОРЫ ЛУНИНЕЦ-ГОМЕЛЬ (полный список) =====
 var SIG_LG=[
-{km:0,n:'НН Лунинец',type:'entry'},{km:0.5,n:'ЧН Лунинец',type:'exit'},
-{km:4.0,n:'НН Лахва',type:'entry'},{km:4.5,n:'ЧН Лахва',type:'exit'},
-{km:7.0,n:'НН Сенкевичи',type:'entry'},{km:7.5,n:'ЧН Сенкевичи',type:'exit'},
-{km:10.0,n:'НН Ситница',type:'entry'},{km:10.5,n:'ЧН Ситница',type:'exit'},
-{km:12.0,n:'НН Микашевичи',type:'entry'},{km:12.5,n:'ЧН Микашевичи',type:'exit'},
-{km:20.0,n:'НН Житковичи',type:'entry'},{km:20.5,n:'ЧН Житковичи',type:'exit'},
-{km:25.0,n:'НН Бринёво',type:'entry'},{km:25.5,n:'ЧН Бринёво',type:'exit'},
-{km:28.0,n:'НН Старушки',type:'entry'},{km:28.5,n:'ЧН Старушки',type:'exit'},
-{km:33.0,n:'НН Копцевичи',type:'entry'},{km:33.5,n:'ЧН Копцевичи',type:'exit'},
-{km:40.0,n:'НН Муляровка',type:'entry'},{km:40.5,n:'ЧН Муляровка',type:'exit'},
-{km:43.0,n:'НН Коржевка',type:'entry'},{km:43.5,n:'ЧН Коржевка',type:'exit'},
-{km:47.0,n:'НН Птичь',type:'entry'},{km:47.5,n:'ЧН Птичь',type:'exit'},
-{km:51.0,n:'НН Мышанка',type:'entry'},{km:51.5,n:'ЧН Мышанка',type:'exit'},
-{km:54.0,n:'НН Кацуры',type:'entry'},{km:54.5,n:'ЧН Кацуры',type:'exit'},
-{km:57.0,n:'НН Клинск',type:'entry'},{km:57.5,n:'ЧН Клинск',type:'exit'},
-{km:62.0,n:'НН Калинковичи',type:'entry'},{km:62.5,n:'ЧН Калинковичи',type:'exit'},
-{km:67.0,n:'НН Голевицы',type:'entry'},{km:67.5,n:'ЧН Голевицы',type:'exit'},
-{km:72.0,n:'НН Нахов',type:'entry'},{km:72.5,n:'ЧН Нахов',type:'exit'},
-{km:77.0,n:'НН Василевичи',type:'entry'},{km:77.5,n:'ЧН Василевичи',type:'exit'},
-{km:82.0,n:'НН Бабичи',type:'entry'},{km:82.5,n:'ЧН Бабичи',type:'exit'},
-{km:85.0,n:'НН Лиски',type:'entry'},{km:85.5,n:'ЧН Лиски',type:'exit'},
-{km:88.0,n:'НН Демехи',type:'entry'},{km:88.5,n:'ЧН Демехи',type:'exit'},
-{km:91.0,n:'НН Ребуса',type:'entry'},{km:91.5,n:'ЧН Ребуса',type:'exit'},
-{km:95.0,n:'НН Речица',type:'entry'},{km:95.5,n:'ЧН Речица',type:'exit'},
-{km:98.0,n:'НН Сенозавод',type:'entry'},{km:98.5,n:'ЧН Сенозавод',type:'exit'},
-{km:102.0,n:'НН Якимовка',type:'entry'},{km:102.5,n:'ЧН Якимовка',type:'exit'},
-{km:106.0,n:'НН Прибор',type:'entry'},{km:106.5,n:'ЧН Прибор',type:'exit'},
-{km:110.0,n:'НН Центролит',type:'entry'},{km:110.5,n:'ЧН Центролит',type:'exit'},
-{km:113.7,n:'НН Гомель',type:'entry'},{km:114.0,n:'ЧН Гомель',type:'exit'}
+// Лунинец
+{km:581.0,n:'Ч1',type:'exit',station:'Лунинец'},
+// Перегон Лунинец-Лахва
+{km:580.64,n:'18',type:'pass'},{km:580.28,n:'16',type:'pass'},{km:579.92,n:'14',type:'pass'},
+{km:579.56,n:'12',type:'pass'},{km:579.20,n:'10',type:'pass'},{km:578.84,n:'8',type:'pass'},
+{km:578.48,n:'6',type:'pass'},{km:578.12,n:'4',type:'pass'},{km:577.76,n:'2',type:'pass'},
+// Путевой пост Лахва
+{km:577.1,n:'Ч пут.поста',type:'route',station:'Лахва ПП'},
+// Ст. Лахва
+{km:577.0,n:'Ч',type:'entry',station:'Лахва'},{km:576.9,n:'Ч2',type:'exit',station:'Лахва'},
+// Перегон Лахва-Сенкевичи
+{km:574.0,n:'ПЧ к вх.Ч Сенкевичи',type:'warning'},
+{km:573.0,n:'Ч',type:'entry',station:'Сенкевичи'},{km:572.9,n:'Ч2',type:'exit',station:'Сенкевичи'},
+// Перегон Сенкевичи-Ситница
+{km:570.0,n:'ПЧ к вх.Ч Ситница',type:'warning'},
+{km:569.0,n:'Ч',type:'entry',station:'Ситница'},
+{km:568.5,n:'Ч101',type:'route',station:'Ситница'},{km:568.4,n:'Повт.к вых.101п',type:'route'},
+{km:568.3,n:'Ч2',type:'exit',station:'Ситница'},
+// Перегон Ситница-Микашевичи
+{km:566.0,n:'ПЧ к вх.Ч Микашевичи',type:'warning'},
+{km:565.0,n:'ЧМ27',type:'route'},{km:564.5,n:'ПЧ109',type:'route'},
+{km:564.0,n:'Ч',type:'entry',station:'Микашевичи'},{km:563.9,n:'Ч2',type:'exit',station:'Микашевичи'},
+// Перегон Микашевичи-Житковичи (АЛСО - знаки)
+{km:562.0,n:'Знак 48',type:'also'},{km:561.6,n:'Знак 46',type:'also'},
+{km:561.2,n:'Знак 44',type:'also'},{km:560.8,n:'Знак 42',type:'also'},
+{km:560.4,n:'Знак 40',type:'also'},{km:560.0,n:'Знак 38',type:'also'},
+{km:559.6,n:'Знак 36',type:'also'},{km:559.2,n:'Знак 34',type:'also'},
+{km:558.8,n:'Знак 32',type:'also'},{km:558.4,n:'Знак 30',type:'also'},
+{km:558.0,n:'Знак 28',type:'also'},{km:557.6,n:'Знак 26',type:'also'},
+{km:557.2,n:'Знак 24',type:'also'},{km:556.8,n:'Знак 22',type:'also'},
+{km:556.4,n:'Знак 20',type:'also'},{km:556.0,n:'Знак 18',type:'also'},
+{km:555.6,n:'Знак 16',type:'also'},{km:555.2,n:'Знак 14',type:'also'},
+{km:554.8,n:'Знак 12',type:'also'},{km:554.4,n:'Знак 10',type:'also'},
+{km:554.0,n:'Знак 8',type:'also'},{km:553.6,n:'Знак 6',type:'also'},
+{km:553.2,n:'Знак 4',type:'also'},{km:552.8,n:'Знак 2',type:'also'},
+{km:552.4,n:'Знак 0',type:'also'},
+// Ст. Житковичи
+{km:552.0,n:'Ч',type:'entry',station:'Житковичи'},
+{km:551.9,n:'ЧМ2а',type:'route'},{km:551.8,n:'Ч2',type:'exit',station:'Житковичи'},
+// Перегон Житковичи-Бринёво
+{km:550.0,n:'8',type:'pass'},{km:549.6,n:'6',type:'pass'},
+{km:549.2,n:'4',type:'pass'},{km:548.8,n:'2',type:'pass'},
+// Ст. Бринёво
+{km:548.0,n:'Ч',type:'entry',station:'Бринёво'},{km:547.9,n:'Ч1',type:'exit',station:'Бринёво'},
+// Перегон Бринёво-Старушки
+{km:546.0,n:'8',type:'pass'},{km:545.6,n:'6',type:'pass'},
+{km:545.2,n:'4',type:'pass'},{km:544.8,n:'2',type:'pass'},
+// Ст. Старушки
+{km:544.0,n:'Ч',type:'entry',station:'Старушки'},{km:543.9,n:'Ч1',type:'exit',station:'Старушки'},
+// Перегон Старушки-Копцевичи
+{km:542.0,n:'10',type:'pass'},{km:541.6,n:'8',type:'pass'},
+{km:541.2,n:'6',type:'pass'},{km:540.8,n:'4',type:'pass'},{km:540.4,n:'2',type:'pass'},
+// Ст. Копцевичи
+{km:540.0,n:'Ч',type:'entry',station:'Копцевичи'},{km:539.9,n:'Ч1',type:'exit',station:'Копцевичи'},
+// Перегон Копцевичи-Муляровка
+{km:538.0,n:'16',type:'pass'},{km:537.6,n:'14',type:'pass'},
+{km:537.2,n:'12',type:'pass'},{km:536.8,n:'10',type:'pass'},
+{km:536.4,n:'8',type:'pass'},{km:536.0,n:'6',type:'pass'},
+{km:535.6,n:'4',type:'pass'},{km:535.2,n:'2',type:'pass'},
+// Ст. Муляровка
+{km:535.0,n:'Ч',type:'entry',station:'Муляровка'},
+{km:534.9,n:'ЧМ1А',type:'route'},{km:534.8,n:'Ч1',type:'exit',station:'Муляровка'},
+// Перегон Муляровка-Коржевка
+{km:533.0,n:'4',type:'pass'},{km:532.6,n:'2',type:'pass'},
+// Ст. Коржевка
+{km:532.0,n:'Ч',type:'entry',station:'Коржевка'},{km:531.9,n:'Ч1',type:'exit',station:'Коржевка'},
+// Перегон Коржевка-Птичь
+{km:530.0,n:'10',type:'pass'},{km:529.6,n:'8',type:'pass'},
+{km:529.2,n:'6',type:'pass'},{km:528.8,n:'4',type:'pass'},{km:528.4,n:'2',type:'pass'},
+// Ст. Птичь
+{km:528.0,n:'Ч',type:'entry',station:'Птичь'},{km:527.9,n:'Ч1',type:'exit',station:'Птичь'},
+// Перегон Птичь-Мышанка
+{km:526.0,n:'8',type:'pass'},{km:525.6,n:'6',type:'pass'},
+{km:525.2,n:'4',type:'pass'},{km:524.8,n:'2',type:'pass'},
+// Ст. Мышанка
+{km:524.0,n:'Ч',type:'entry',station:'Мышанка'},{km:523.9,n:'Ч1',type:'exit',station:'Мышанка'},
+// Перегон Мышанка-Кацуры
+{km:522.0,n:'2',type:'pass'},
+// Ст. Кацуры
+{km:521.0,n:'Ч',type:'entry',station:'Кацуры'},{km:520.9,n:'Ч1',type:'exit',station:'Кацуры'},
+// Перегон Кацуры-Клинск
+{km:519.0,n:'6',type:'pass'},{km:518.6,n:'4',type:'pass'},{km:518.2,n:'2',type:'pass'},
+// Ст. Клинск
+{km:518.0,n:'Ч',type:'entry',station:'Клинск'},{km:517.9,n:'Ч1',type:'exit',station:'Клинск'},
+// Перегон Клинск-Калинковичи
+{km:516.0,n:'6',type:'pass'},{km:515.6,n:'4',type:'pass'},{km:515.2,n:'2',type:'pass'},
+// Ст. Калинковичи
+{km:515.0,n:'Ч',type:'entry',station:'Калинковичи'},
+{km:514.9,n:'ЧМ1А',type:'route'},{km:514.8,n:'ЧМ60',type:'route'},
+{km:514.7,n:'ЧМ3',type:'route'},{km:514.6,n:'ЧМ55',type:'route'},
+{km:514.5,n:'Ч31',type:'exit',station:'Калинковичи'},
+// Перегон Калинковичи-Голевицы
+{km:513.0,n:'6',type:'pass'},{km:512.6,n:'4',type:'pass'},{km:512.2,n:'2',type:'pass'},
+// Ст. Голевицы
+{km:512.0,n:'Ч',type:'entry',station:'Голевицы'},{km:511.9,n:'Ч1',type:'exit',station:'Голевицы'},
+// Перегон Голевицы-Нахов
+{km:510.0,n:'14',type:'pass'},{km:509.6,n:'12',type:'pass'},
+{km:509.2,n:'10',type:'pass'},{km:508.8,n:'8',type:'pass'},
+{km:508.4,n:'6',type:'pass'},{km:508.0,n:'4',type:'pass'},{km:507.6,n:'2',type:'pass'},
+// Ст. Нахов
+{km:507.0,n:'Ч',type:'entry',station:'Нахов'},{km:506.9,n:'Ч1',type:'exit',station:'Нахов'},
+// Перегон Нахов-Василевичи
+{km:505.0,n:'10',type:'pass'},{km:504.6,n:'8',type:'pass'},
+{km:504.2,n:'6',type:'pass'},{km:503.8,n:'4',type:'pass'},{km:503.4,n:'2',type:'pass'},
+// Ст. Василевичи
+{km:503.0,n:'Ч',type:'entry',station:'Василевичи'},{km:502.9,n:'Ч4',type:'exit',station:'Василевичи'},
+// Перегон Василевичи-Бабичи
+{km:501.0,n:'12',type:'pass'},{km:500.6,n:'10',type:'pass'},
+{km:500.2,n:'8',type:'pass'},{km:499.8,n:'6',type:'pass'},
+{km:499.4,n:'4',type:'pass'},{km:499.0,n:'2',type:'pass'},
+// Ст. Бабичи
+{km:498.0,n:'Ч',type:'entry',station:'Бабичи'},{km:497.9,n:'Ч4',type:'exit',station:'Бабичи'},
+// Перегон Бабичи-Лиски
+{km:496.0,n:'4',type:'pass'},{km:495.6,n:'2',type:'pass'},
+// Ст. Лиски
+{km:495.0,n:'Ч',type:'entry',station:'Лиски'},{km:494.9,n:'Ч1',type:'exit',station:'Лиски'},
+// Перегон Лиски-Демехи
+{km:493.0,n:'6',type:'pass'},{km:492.6,n:'4',type:'pass'},{km:492.2,n:'2',type:'pass'},
+// Ст. Демехи
+{km:492.0,n:'Ч',type:'entry',station:'Демехи'},
+{km:491.9,n:'ЧМ1',type:'route'},{km:491.8,n:'Ч1',type:'exit',station:'Демехи'},
+// Перегон Демехи-Ребуса
+{km:490.0,n:'6',type:'pass'},{km:489.6,n:'4',type:'pass'},{km:489.2,n:'2',type:'pass'},
+// Ст. Ребуса
+{km:489.0,n:'Ч',type:'entry',station:'Ребуса'},{km:488.9,n:'Ч1',type:'exit',station:'Ребуса'},
+// Перегон Ребуса-Речица
+{km:487.0,n:'2',type:'pass'},
+// Ст. Речица
+{km:486.0,n:'Ч',type:'entry',station:'Речица'},
+{km:485.9,n:'ЧМ1А',type:'route'},{km:485.8,n:'Ч1',type:'exit',station:'Речица'},
+// Перегон Речица-Сенозавод
+{km:484.0,n:'4',type:'pass'},{km:483.6,n:'2',type:'pass'},
+// Ст. Сенозавод
+{km:483.0,n:'Ч',type:'entry',station:'Сенозавод'},{km:482.9,n:'Ч1',type:'exit',station:'Сенозавод'},
+// Перегон Сенозавод-Якимовка
+{km:481.0,n:'6',type:'pass'},{km:480.6,n:'4',type:'pass'},{km:480.2,n:'2',type:'pass'},
+// Ст. Якимовка
+{km:480.0,n:'Ч',type:'entry',station:'Якимовка'},
+{km:479.9,n:'Повт.к вых.ПЧ2',type:'route'},{km:479.8,n:'Ч2',type:'exit',station:'Якимовка'},
+// Перегон Якимовка-Прибор
+{km:478.0,n:'8',type:'pass'},{km:477.6,n:'6',type:'pass'},
+{km:477.2,n:'4',type:'pass'},{km:476.8,n:'2',type:'pass'},
+// Ст. Прибор
+{km:476.0,n:'Ч',type:'entry',station:'Прибор'},
+{km:475.9,n:'Повт.к вых.ПЧ2',type:'route'},{km:475.8,n:'Ч2',type:'exit',station:'Прибор'},
+// Перегон Прибор-Центролит
+{km:474.0,n:'4',type:'pass'},{km:473.6,n:'2',type:'pass'},
+// Ст. Центролит
+{km:473.0,n:'Ч',type:'entry',station:'Центролит'},
+{km:472.9,n:'ЧМ2',type:'route'},{km:472.8,n:'Ч2',type:'exit',station:'Центролит'},
+// Ст. Гомель Чётный
+{km:472.0,n:'Ч',type:'entry',station:'Гомель Чётн.'},
+{km:471.9,n:'ЧМ1',type:'route'},{km:471.8,n:'ЧМ1А',type:'route'},
+{km:471.7,n:'ЧХ4',type:'route'},{km:471.6,n:'Ч6',type:'exit',station:'Гомель'}
 ];
-var CR_LG=[{km:1.0,n:'Переезд км 581'},{km:2.0,n:'Переезд км 580'},
-{km:4.0,n:'Переезд км 575'},{km:6.0,n:'Переезд км 570'},
-{km:8.0,n:'Переезд км 565'},{km:9.0,n:'Переезд км 562'},
-{km:14.0,n:'Переезд км 535'},{km:15.0,n:'Переезд км 533'},
-{km:19.0,n:'Переезд км 520'},{km:20.0,n:'Переезд км 518'},
-{km:24.0,n:'Переезд км 510'},{km:25.0,n:'Переезд км 508'},
-{km:26.0,n:'Переезд км 507'},{km:27.0,n:'Переезд км 505'},
-{km:29.0,n:'Переезд км 503'},{km:32.0,n:'Переезд км 495'},
-{km:34.0,n:'Переезд км 490'},{km:36.0,n:'Переезд км 485'},
-{km:38.0,n:'Переезд км 480'},{km:39.0,n:'Переезд км 478'},
-{km:44.0,n:'Переезд км 470'},{km:46.0,n:'Переезд км 465'},
-{km:54.0,n:'Переезд км 440'},{km:56.0,n:'Переезд км 435'},
-{km:61.0,n:'Переезд км 420'},{km:74.0,n:'Переезд км 380'},
-{km:84.0,n:'Переезд км 355'},{km:94.0,n:'Переезд км 320'},
-{km:95.0,n:'Переезд км 318'},{km:113.7,n:'Мохов переезд км 200'},
-{km:114.5,n:'Переезд км 198'},{km:115.0,n:'Переезд км 197'}];
+
+// ===== ПЕРЕЕЗДЫ ЛУНИНЕЦ-ГОМЕЛЬ =====
+var CR_LG=[
+{km:580.0,n:'Переезд'},{km:578.0,n:'Переезд'},{km:575.0,n:'Переезд'},
+{km:570.0,n:'Переезд'},{km:565.0,n:'Переезд'},{km:562.0,n:'Переезд'},
+{km:555.0,n:'Переезд'},{km:550.0,n:'Переезд'},{km:545.0,n:'Переезд'},
+{km:540.0,n:'Переезд'},{km:535.0,n:'Переезд'},{km:530.0,n:'Переезд'},
+{km:525.0,n:'Переезд'},{km:520.0,n:'Переезд'},{km:515.0,n:'Переезд'},
+{km:510.0,n:'Переезд'},{km:505.0,n:'Переезд'},{km:500.0,n:'Переезд'},
+{km:495.0,n:'Переезд'},{km:490.0,n:'Переезд'},{km:485.0,n:'Переезд'},
+{km:480.0,n:'Переезд'},{km:475.0,n:'Переезд'},{km:472.0,n:'Мохов переезд'}
+];
 
 // ===== ЗИМНИЕ ПТ =====
 var WINTER_BRAKES={
-'gom-min':[{km:255,n:'Зимняя ПТ',loc:'перегон Буда Кошелевская – Салтановка',speed:60,path:300},{km:335,n:'Зимняя ПТ',loc:'перегон Савичи – Березина',speed:60,path:300},{km:432,n:'Зимняя ПТ',loc:'станция Пуховичи',speed:60,path:300}],
-'min-gom':[{km:432,n:'Зимняя ПТ',loc:'станция Пуховичи',speed:60,path:300},{km:365,n:'Зимняя ПТ',loc:'перегон Мирадино – Бобруйск',speed:60,path:300},{km:255,n:'Зимняя ПТ',loc:'перегон Салтановка – Буда Кошелевская',speed:60,path:300}],
-'lun-gom':[{km:76.0,n:'Зимняя ПТ',loc:'станция Якимовка',speed:60,path:300},{km:82.0,n:'Зимняя ПТ',loc:'перегон Бабичи – Василевичи',speed:60,path:300},{km:43.0,n:'Зимняя ПТ',loc:'перегон Коржевка – Муляровка',speed:60,path:300},{km:25.0,n:'Зимняя ПТ',loc:'перегон Бринево – Житковичи',speed:60,path:300},{km:7.0,n:'Зимняя ПТ',loc:'перегон Сенкевичи – Лахва',speed:60,path:300}],
-'gom-lun':[{km:37.7,n:'Зимняя ПТ',loc:'перегон Лахва – Сенкевичи',speed:60,path:300},{km:88.7,n:'Зимняя ПТ',loc:'перегон Житковичи – Бринёво',speed:60,path:300},{km:70.7,n:'Зимняя ПТ',loc:'перегон Муляровка – Коржевка',speed:60,path:300},{km:31.7,n:'Зимняя ПТ',loc:'перегон Василевичи – Бабичи',speed:60,path:300},{km:37.7,n:'Зимняя ПТ',loc:'станция Якимовка',speed:60,path:300}],
-'gom-orsh':[{km:220,n:'Зимняя ПТ',loc:'перегон Лудчицы – Быхов',speed:60,path:300},{km:215,n:'Зимняя ПТ',loc:'перегон Буйничи – Могилёв II',speed:60,path:300}],
-'orsh-gom':[{km:243,n:'Зимняя ПТ',loc:'перегон Рыжковичи – Лотва',speed:60,path:300},{km:242,n:'Зимняя ПТ',loc:'перегон Старосельский – Рогачёв',speed:60,path:300}]
+'lun-gom':[
+{km:577.0,n:'Зимняя ПТ',loc:'перегон Сенкевичи – Лахва',speed:60,path:300},
+{km:552.0,n:'Зимняя ПТ',loc:'перегон Бринёво – Житковичи',speed:60,path:300},
+{km:535.0,n:'Зимняя ПТ',loc:'перегон Коржевка – Муляровка',speed:60,path:300},
+{km:503.0,n:'Зимняя ПТ',loc:'перегон Бабичи – Василевичи',speed:60,path:300},
+{km:480.0,n:'Зимняя ПТ',loc:'станция Якимовка',speed:60,path:300}
+],
+'gom-lun':[
+{km:480.0,n:'Зимняя ПТ',loc:'станция Якимовка',speed:60,path:300},
+{km:503.0,n:'Зимняя ПТ',loc:'перегон Василевичи – Бабичи',speed:60,path:300},
+{km:535.0,n:'Зимняя ПТ',loc:'перегон Муляровка – Коржевка',speed:60,path:300},
+{km:552.0,n:'Зимняя ПТ',loc:'перегон Житковичи – Бринёво',speed:60,path:300},
+{km:577.0,n:'Зимняя ПТ',loc:'перегон Лахва – Сенкевичи',speed:60,path:300}
+]
 };
 
 // ===== МАРШРУТЫ =====
 var routes={
-'lun-gom':{name:'Лунинец → Гомель',limit:120,km:[0,113.7],sig:SIG_LG,cr:CR_LG,
-stations:[{n:"Лунинец",la:52.24395,lo:26.80687,d:"Проба тормозов"},{n:"Лахва",la:52.22309,lo:27.07904,d:"Стоянка 2 мин"},{n:"Сенкевичи",la:52.20886,lo:27.25871},{n:"Ситница",la:52.20809,lo:27.40677},{n:"Микашевичи",la:52.21503,lo:27.47344,d:"Стоянка 2 мин"},{n:"Житковичи",la:52.21879,lo:27.85636,d:"Стоянка 5 мин"},{n:"Бринёво",la:52.25303,lo:28.00138},{n:"Старушки",la:52.25386,lo:28.13720},{n:"Копцевичи",la:52.22808,lo:28.31613,d:"Стоянка 2 мин"},{n:"Муляровка",la:52.20767,lo:28.56207,d:"Стоянка 7 мин"},{n:"Коржевка",la:52.20538,lo:28.64751},{n:"Птичь",la:52.18562,lo:28.81846,d:"Стоянка 2 мин"},{n:"Мышанка",la:52.17514,lo:28.95058,d:"Стоянка 2 мин"},{n:"Кацуры",la:52.16524,lo:29.02485,d:"Стоянка 1 мин"},{n:"Клинск",la:52.14690,lo:29.14576},{n:"Калинковичи",la:52.13898,lo:29.31347,d:"Стоянка 16 мин"},{n:"Голевицы",la:52.16103,lo:29.49281},{n:"Нахов",la:52.22185,lo:29.67103},{n:"Василевичи",la:52.25515,lo:29.82817,d:"Стоянка 3 мин"},{n:"Бабичи",la:52.29120,lo:30.00077},{n:"Лиски",la:52.32565,lo:30.09231},{n:"Демехи",la:52.33442,lo:30.20255},{n:"Ребуса",la:52.34240,lo:30.30666},{n:"Речица",la:52.34921,lo:30.39347,d:"Стоянка 5 мин"},{n:"Сенозавод",la:52.37307,lo:30.47919},{n:"Якимовка",la:52.36825,lo:30.58578},{n:"Прибор",la:52.39994,lo:30.75786},{n:"Центролит",la:52.43024,lo:30.90365},{n:"Гомель",la:52.43070,lo:30.99078,d:"Проба тормозов"}],
+'lun-gom':{name:'Лунинец → Гомель',limit:120,km:[581.0,471.0],sig:SIG_LG,cr:CR_LG,
+stations:[
+{n:"Лунинец",km:581.0,d:"Проба тормозов"},
+{n:"Лахва",km:577.0,d:"Стоянка 2 мин"},
+{n:"Сенкевичи",km:573.0},
+{n:"Ситница",km:569.0},
+{n:"Микашевичи",km:564.0,d:"Стоянка 2 мин"},
+{n:"Житковичи",km:552.0,d:"Стоянка 5 мин"},
+{n:"Бринёво",km:548.0},
+{n:"Старушки",km:544.0},
+{n:"Копцевичи",km:540.0,d:"Стоянка 2 мин"},
+{n:"Муляровка",km:535.0,d:"Стоянка 7 мин"},
+{n:"Коржевка",km:532.0},
+{n:"Птичь",km:528.0,d:"Стоянка 2 мин"},
+{n:"Мышанка",km:524.0,d:"Стоянка 2 мин"},
+{n:"Кацуры",km:521.0,d:"Стоянка 1 мин"},
+{n:"Клинск",km:518.0},
+{n:"Калинковичи",km:515.0,d:"Стоянка 16 мин"},
+{n:"Голевицы",km:512.0},
+{n:"Нахов",km:507.0},
+{n:"Василевичи",km:503.0,d:"Стоянка 3 мин"},
+{n:"Бабичи",km:498.0},
+{n:"Лиски",km:495.0},
+{n:"Демехи",km:492.0},
+{n:"Ребуса",km:489.0},
+{n:"Речица",km:486.0,d:"Стоянка 5 мин"},
+{n:"Сенозавод",km:483.0},
+{n:"Якимовка",km:480.0},
+{n:"Прибор",km:476.0},
+{n:"Центролит",km:473.0},
+{n:"Гомель",km:471.0,d:"Проба тормозов"}
+],
 signals:[],crossings:[],
-warnings:[{n:"100 км/ч",la:52.435,lo:30.92,d:"Гомель Сорт.-Центролит",lim:100},{n:"100 км/ч",la:52.355,lo:30.46,d:"Мост через Припять",lim:100},{n:"110 км/ч",la:52.305,lo:30.06,d:"Кривые перед Василевичи",lim:110},{n:"90 км/ч",la:52.105,lo:28.41,d:"Перед Копцевичи",lim:90},{n:"85 км/ч",la:52.085,lo:28.09,d:"Перед Бринёво",lim:85},{n:"110 км/ч",la:52.205,lo:27.66,d:"Перед Микашевичи",lim:110},{n:"100 км/ч",la:52.225,lo:27.30,d:"Кривые после Сенкевичи",lim:100},{n:"110 км/ч",la:52.165,lo:27.22,d:"Кривая перед Лахва",lim:110},{n:"70 км/ч",la:52.205,lo:27.46,d:"Кривая перед Лунинец",lim:70},{n:"110 км/ч",la:52.15,lo:29.40,d:"Калинковичи 6пг-8пг",lim:110},{n:"115 км/ч",la:52.13,lo:28.97,d:"Мышанка-Птичь",lim:115},{n:"115 км/ч",la:52.20,lo:27.55,d:"Микашевичи",lim:115},{n:"115 км/ч",la:52.18,lo:27.35,d:"Лахва-Лунинец чёт",lim:115}],
-brakes:[{km:0,speed:40,path:200,n:"Проба тормозов С Лунинца",la:52.2435,lo:26.8035},{km:113.7,speed:40,path:200,n:"Проба тормозов С Гомеля",la:52.4245,lo:30.995}]},
+warnings:[
+{n:"100 км/ч",km:472.0,d:"Гомель Сорт.-Центролит",lim:100},
+{n:"100 км/ч",km:486.0,d:"Мост через Припять",lim:100},
+{n:"110 км/ч",km:503.0,d:"Кривые перед Василевичи",lim:110},
+{n:"90 км/ч",km:540.0,d:"Перед Копцевичи",lim:90},
+{n:"85 км/ч",km:548.0,d:"Перед Бринёво",lim:85},
+{n:"110 км/ч",km:564.0,d:"Перед Микашевичи",lim:110},
+{n:"100 км/ч",km:573.0,d:"Кривые после Сенкевичи",lim:100},
+{n:"110 км/ч",km:577.0,d:"Кривая перед Лахва",lim:110},
+{n:"70 км/ч",km:581.0,d:"Кривая перед Лунинец",lim:70},
+{n:"110 км/ч",km:515.0,d:"Калинковичи 6пг-8пг",lim:110},
+{n:"115 км/ч",km:524.0,d:"Мышанка-Птичь",lim:115},
+{n:"115 км/ч",km:564.0,d:"Микашевичи",lim:115},
+{n:"115 км/ч",km:577.0,d:"Лахва-Лунинец чёт",lim:115}
+],
+brakes:[
+{km:581.0,speed:40,path:200,n:"Проба тормозов С Лунинца"},
+{km:579.1,speed:40,path:200,n:"Проверка ПТ (579км10пк)"},
+{km:578.1,speed:40,path:150,n:"Проверка ЭПТ (578км10пк)"},
+{km:401.05,speed:40,path:200,n:"Проверка ПТ Калинковичи (401км5пк)"},
+{km:398.9,speed:60,path:200,n:"Проверка ЭПТ Калинковичи (398км9пк)"}
+]},
 
-'gom-lun':{name:'Гомель → Лунинец',limit:120,km:[113.7,0],sig:SIG_LG,cr:CR_LG,
-stations:[{n:"Гомель",la:52.43070,lo:30.99078,d:"Проба тормозов"},{n:"Центролит",la:52.43024,lo:30.90365},{n:"Прибор",la:52.39994,lo:30.75786},{n:"Якимовка",la:52.36825,lo:30.58578},{n:"Сенозавод",la:52.37307,lo:30.47919},{n:"Речица",la:52.34921,lo:30.39347,d:"Стоянка 5 мин"},{n:"Ребуса",la:52.34240,lo:30.30666},{n:"Демехи",la:52.33442,lo:30.20255},{n:"Лиски",la:52.32565,lo:30.09231},{n:"Бабичи",la:52.29120,lo:30.00077},{n:"Василевичи",la:52.25515,lo:29.82817,d:"Стоянка 3 мин"},{n:"Нахов",la:52.22185,lo:29.67103},{n:"Голевицы",la:52.16103,lo:29.49281},{n:"Калинковичи",la:52.13898,lo:29.31347,d:"Стоянка 16 мин"},{n:"Клинск",la:52.14690,lo:29.14576},{n:"Кацуры",la:52.16524,lo:29.02485,d:"Стоянка 1 мин"},{n:"Мышанка",la:52.17514,lo:28.95058,d:"Стоянка 2 мин"},{n:"Птичь",la:52.18562,lo:28.81846,d:"Стоянка 2 мин"},{n:"Коржевка",la:52.20538,lo:28.64751},{n:"Муляровка",la:52.20767,lo:28.56207,d:"Стоянка 7 мин"},{n:"Копцевичи",la:52.22808,lo:28.31613,d:"Стоянка 2 мин"},{n:"Старушки",la:52.25386,lo:28.13720},{n:"Бринёво",la:52.25303,lo:28.00138},{n:"Житковичи",la:52.21879,lo:27.85636,d:"Стоянка 5 мин"},{n:"Микашевичи",la:52.21503,lo:27.47344,d:"Стоянка 2 мин"},{n:"Ситница",la:52.20809,lo:27.40677},{n:"Сенкевичи",la:52.20886,lo:27.25871},{n:"Лахва",la:52.22309,lo:27.07904,d:"Стоянка 2 мин"},{n:"Лунинец",la:52.24395,lo:26.80687,d:"Проба тормозов"}],
+'gom-lun':{name:'Гомель → Лунинец',limit:120,km:[471.0,581.0],sig:SIG_LG.slice().reverse(),cr:CR_LG.slice().reverse(),
+stations:[
+{n:"Гомель",km:471.0,d:"Проба тормозов"},
+{n:"Центролит",km:473.0},
+{n:"Прибор",km:476.0},
+{n:"Якимовка",km:480.0},
+{n:"Сенозавод",km:483.0},
+{n:"Речица",km:486.0,d:"Стоянка 5 мин"},
+{n:"Ребуса",km:489.0},
+{n:"Демехи",km:492.0},
+{n:"Лиски",km:495.0},
+{n:"Бабичи",km:498.0},
+{n:"Василевичи",km:503.0,d:"Стоянка 3 мин"},
+{n:"Нахов",km:507.0},
+{n:"Голевицы",km:512.0},
+{n:"Калинковичи",km:515.0,d:"Стоянка 16 мин"},
+{n:"Клинск",km:518.0},
+{n:"Кацуры",km:521.0,d:"Стоянка 1 мин"},
+{n:"Мышанка",km:524.0,d:"Стоянка 2 мин"},
+{n:"Птичь",km:528.0,d:"Стоянка 2 мин"},
+{n:"Коржевка",km:532.0},
+{n:"Муляровка",km:535.0,d:"Стоянка 7 мин"},
+{n:"Копцевичи",km:540.0,d:"Стоянка 2 мин"},
+{n:"Старушки",km:544.0},
+{n:"Бринёво",km:548.0},
+{n:"Житковичи",km:552.0,d:"Стоянка 5 мин"},
+{n:"Микашевичи",km:564.0,d:"Стоянка 2 мин"},
+{n:"Ситница",km:569.0},
+{n:"Сенкевичи",km:573.0},
+{n:"Лахва",km:577.0,d:"Стоянка 2 мин"},
+{n:"Лунинец",km:581.0,d:"Проба тормозов"}
+],
 signals:[],crossings:[],
-warnings:[{n:"115 км/ч",la:52.18,lo:27.35,d:"Лахва-Лунинец нечёт",lim:115},{n:"115 км/ч",la:52.20,lo:27.55,d:"Микашевичи",lim:115},{n:"115 км/ч",la:52.13,lo:28.97,d:"Мышанка-Птичь",lim:115},{n:"110 км/ч",la:52.15,lo:29.40,d:"Калинковичи 6пг-8пг",lim:110},{n:"70 км/ч",la:52.205,lo:27.46,d:"Кривая перед Лунинец",lim:70},{n:"110 км/ч",la:52.165,lo:27.22,d:"Кривая перед Лахва",lim:110},{n:"100 км/ч",la:52.225,lo:27.30,d:"Кривые после Сенкевичи",lim:100},{n:"110 км/ч",la:52.205,lo:27.66,d:"Перед Микашевичи",lim:110},{n:"85 км/ч",la:52.085,lo:28.09,d:"Перед Бринёво",lim:85},{n:"90 км/ч",la:52.105,lo:28.41,d:"Перед Копцевичи",lim:90},{n:"110 км/ч",la:52.305,lo:30.06,d:"Кривые перед Василевичи",lim:110},{n:"100 км/ч",la:52.355,lo:30.46,d:"Мост через Припять",lim:100},{n:"100 км/ч",la:52.435,lo:30.92,d:"Гомель Сорт.-Центролит",lim:100}],
-brakes:[{km:113.7,speed:40,path:200,n:"Проба тормозов С Гомеля",la:52.4245,lo:30.995},{km:0,speed:40,path:200,n:"Проба тормозов С Лунинца",la:52.2435,lo:26.8035}]},
+warnings:[
+{n:"115 км/ч",km:577.0,d:"Лахва-Лунинец нечёт",lim:115},
+{n:"115 км/ч",km:564.0,d:"Микашевичи",lim:115},
+{n:"115 км/ч",km:524.0,d:"Мышанка-Птичь",lim:115},
+{n:"110 км/ч",km:515.0,d:"Калинковичи 6пг-8пг",lim:110},
+{n:"70 км/ч",km:581.0,d:"Кривая перед Лунинец",lim:70},
+{n:"110 км/ч",km:577.0,d:"Кривая перед Лахва",lim:110},
+{n:"100 км/ч",km:573.0,d:"Кривые после Сенкевичи",lim:100},
+{n:"110 км/ч",km:564.0,d:"Перед Микашевичи",lim:110},
+{n:"85 км/ч",km:548.0,d:"Перед Бринёво",lim:85},
+{n:"90 км/ч",km:540.0,d:"Перед Копцевичи",lim:90},
+{n:"110 км/ч",km:503.0,d:"Кривые перед Василевичи",lim:110},
+{n:"100 км/ч",km:486.0,d:"Мост через Припять",lim:100},
+{n:"100 км/ч",km:472.0,d:"Гомель Сорт.-Центролит",lim:100}
+],
+brakes:[
+{km:471.0,speed:40,path:200,n:"Проба тормозов С Гомеля"},
+{km:398.9,speed:60,path:200,n:"Проверка ЭПТ Калинковичи (398км9пк)"},
+{km:401.05,speed:40,path:200,n:"Проверка ПТ Калинковичи (401км5пк)"},
+{km:578.1,speed:40,path:150,n:"Проверка ЭПТ (578км10пк)"},
+{km:579.1,speed:40,path:200,n:"Проверка ПТ (579км10пк)"}
+]},
 
-'gom-min':{name:'Гомель → Минск',limit:120,km:[196,495],sig:SIG_GM,cr:CR_GM,
-stations:[{n:"Гомель",la:52.43070,lo:30.99078,d:"Проба тормозов"},{n:"Светоч",la:52.4470,lo:30.9780},{n:"Костюковка",la:52.4930,lo:30.9400},{n:"Лазурная",la:52.5330,lo:30.9100},{n:"Уза",la:52.6070,lo:30.7950},{n:"Буда-Кошелевская",la:52.6800,lo:30.6400},{n:"Салтановка",la:52.7550,lo:30.4750},{n:"Хальч",la:52.8010,lo:30.3700},{n:"Жлобин",la:52.89040,lo:30.03680,d:"Проба тормозов"},{n:"Красный Берег",la:52.9530,lo:30.0075},{n:"Телуша",la:53.0350,lo:29.5400},{n:"Савичи",la:53.0850,lo:29.3730},{n:"Березина",la:53.1860,lo:29.0220},{n:"Бобруйск",la:53.2540,lo:28.8360},{n:"Мирадино",la:53.2850,lo:28.7050},{n:"Татарка",la:53.3250,lo:28.5600},{n:"Осиповичи",la:53.29930,lo:28.64860},{n:"Верейцы",la:53.3680,lo:28.3880},{n:"Талька",la:53.4130,lo:28.2610},{n:"Пуховичи",la:53.5020,lo:28.1470},{n:"Руденск",la:53.5770,lo:27.9150},{n:"Михановичи",la:53.6260,lo:27.8180},{n:"Колядичи",la:53.7430,lo:27.6890},{n:"Минск-Южный",la:53.8330,lo:27.5630},{n:"Минск-Пассажирский",la:53.89056,lo:27.55056,d:"Проба тормозов"}],
-signals:[],crossings:[],
-warnings:[{n:"100 км/ч",la:52.435,lo:30.92,d:"Гомель Сорт.-Центролит",lim:100},{n:"100 км/ч",la:52.8904,lo:30.0368,d:"Жлобин (внутр.)",lim:100},{n:"80 км/ч",la:53.1860,lo:29.0220,d:"Березина-Бобруйск",lim:80},{n:"60 км/ч",la:53.1860,lo:29.0220,d:"Мост км 343",lim:60},{n:"110 км/ч",la:53.5020,lo:28.1470,d:"Руденск",lim:110},{n:"100 км/ч",la:53.5770,lo:27.9150,d:"Кривая Руденск-Михан.",lim:100},{n:"60 км/ч",la:53.8330,lo:27.5630,d:"Минск Южный",lim:60},{n:"40 км/ч",la:53.89056,lo:27.55056,d:"Минск Пасс.",lim:40}],
-brakes:[{km:198.8,speed:40,path:200,n:"Проба тормозов С Гомеля (пневм.)",la:52.4245,lo:30.995},{km:284.3,speed:40,path:200,n:"Проба тормозов Жлобин Пас.-Сорт.",la:52.8904,lo:30.0368},{km:288.5,speed:70,path:300,n:"Проба тормозов Жлобин Сорт.-Зап. (электр.)",la:52.8904,lo:30.0368},{km:490.5,speed:70,path:350,n:"Проба тормозов С Минска (ЭПТ)",la:53.89056,lo:27.55056}]},
+'gom-min':{name:'Гомель → Минск',limit:120,km:[196,495],sig:[],cr:[],
+stations:[{n:"Гомель",km:196.0,d:"Проба тормозов"},{n:"Жлобин",km:281.6,d:"Проба тормозов"},{n:"Бобруйск",km:349.1},{n:"Осиповичи",km:382.4},{n:"Минск-Пассажирский",km:495.0,d:"Проба тормозов"}],
+signals:[],crossings:[],warnings:[],
+brakes:[{km:198.8,speed:40,path:200,n:"Проба тормозов С Гомеля"},{km:284.3,speed:40,path:200,n:"Проба тормозов Жлобин"},{km:490.5,speed:70,path:350,n:"Проба тормозов С Минска"}]},
 
-'min-gom':{name:'Минск → Гомель',limit:120,km:[495,196],sig:SIG_GM,cr:CR_GM,
-stations:[{n:"Минск-Пассажирский",la:53.89056,lo:27.55056,d:"Проба тормозов"},{n:"Минск-Южный",la:53.8330,lo:27.5630},{n:"Колядичи",la:53.7430,lo:27.6890},{n:"Михановичи",la:53.6260,lo:27.8180},{n:"Руденск",la:53.5770,lo:27.9150},{n:"Пуховичи",la:53.5020,lo:28.1470},{n:"Талька",la:53.4130,lo:28.2610},{n:"Верейцы",la:53.3680,lo:28.3880},{n:"Осиповичи",la:53.29930,lo:28.64860},{n:"Татарка",la:53.3250,lo:28.5600},{n:"Мирадино",la:53.2850,lo:28.7050},{n:"Бобруйск",la:53.2540,lo:28.8360},{n:"Березина",la:53.1860,lo:29.0220},{n:"Савичи",la:53.0850,lo:29.3730},{n:"Телуша",la:53.0350,lo:29.5400},{n:"Красный Берег",la:52.9530,lo:30.0075},{n:"Жлобин",la:52.89040,lo:30.03680,d:"Проба тормозов"},{n:"Хальч",la:52.8010,lo:30.3700},{n:"Салтановка",la:52.7550,lo:30.4750},{n:"Буда-Кошелевская",la:52.6800,lo:30.6400},{n:"Уза",la:52.6070,lo:30.7950},{n:"Лазурная",la:52.5330,lo:30.9100},{n:"Костюковка",la:52.4930,lo:30.9400},{n:"Светоч",la:52.4470,lo:30.9780},{n:"Гомель",la:52.43070,lo:30.99078,d:"Проба тормозов"}],
-signals:[],crossings:[],
-warnings:[{n:"100 км/ч",la:53.5770,lo:27.9150,d:"Кривая Руденск-Михан.",lim:100},{n:"110 км/ч",la:53.5020,lo:28.1470,d:"Руденск",lim:110},{n:"60 км/ч",la:53.1860,lo:29.0220,d:"Мост км 343",lim:60},{n:"80 км/ч",la:53.1860,lo:29.0220,d:"Березина-Бобруйск",lim:80},{n:"100 км/ч",la:52.8904,lo:30.0368,d:"Жлобин (внутр.)",lim:100},{n:"40 км/ч",la:52.43070,lo:30.99078,d:"Гомель Пасс.",lim:40}],
-brakes:[{km:490.5,speed:70,path:350,n:"Проба тормозов С Минска (ЭПТ)",la:53.89056,lo:27.55056},{km:384.4,speed:50,path:200,n:"Проба тормозов Осиповичи I-III (ЭПТ)",la:53.29930,lo:28.64860},{km:279.9,speed:60,path:250,n:"Проба тормозов Жлобин Пас.-Хальч (ЭПТ)",la:52.8904,lo:30.0368},{km:200.6,speed:40,path:150,n:"Проба тормозов С Гомеля (ЭПТ)",la:52.4245,lo:30.995}]},
+'min-gom':{name:'Минск → Гомель',limit:120,km:[495,196],sig:[],cr:[],
+stations:[{n:"Минск-Пассажирский",km:495.0,d:"Проба тормозов"},{n:"Осиповичи",km:382.4},{n:"Бобруйск",km:349.1},{n:"Жлобин",km:281.6,d:"Проба тормозов"},{n:"Гомель",km:196.0,d:"Проба тормозов"}],
+signals:[],crossings:[],warnings:[],
+brakes:[{km:490.5,speed:70,path:350,n:"Проба тормозов С Минска"},{km:279.9,speed:60,path:250,n:"Проба тормозов Жлобин"},{km:200.6,speed:40,path:150,n:"Проба тормозов С Гомеля"}]},
 
-'gom-orsh':{name:'Гомель → Орша',limit:100,km:[0,285],sig:SIG_GO,cr:CR_GO,
-stations:[{n:"Гомель",la:52.43070,lo:30.99078},{n:"Жлобин",la:52.89040,lo:30.03680,d:"Граница направлений"},{n:"Лукское",la:52.9855,lo:29.7127},{n:"Сверково",la:53.0850,lo:29.3730},{n:"Рогачёв",la:53.10000,lo:30.05000},{n:"Старосельский",la:53.2540,lo:28.8360},{n:"Быхов",la:53.2850,lo:28.7050},{n:"Могилёв II",la:53.3250,lo:28.5600},{n:"Буйничи",la:53.29930,lo:28.64860},{n:"Шклов",la:53.3680,lo:28.3880},{n:"Копысь",la:53.4130,lo:28.2610},{n:"Червено",la:53.5020,lo:28.1470},{n:"Орша-Центральная",la:54.52078,lo:30.37550,d:"Проба тормозов"}],
-signals:[],crossings:[],
-warnings:[{n:"100 км/ч",la:53.4130,lo:28.2610,d:"Кривая Копысь-Шклов",lim:100},{n:"110 км/ч",la:53.5770,lo:27.9150,d:"Кривая Копысь-Шклов",lim:110},{n:"90 км/ч",la:54.52078,lo:30.37550,d:"Кривая Орша-Червено",lim:90},{n:"70 км/ч",la:54.52078,lo:30.37550,d:"Кривая Орша-Червено",lim:70}],
-brakes:[{km:0,speed:40,path:200,n:"Проба тормозов С Гомеля",la:52.4245,lo:30.995},{km:87,speed:35,path:200,n:"Проба тормозов Жлобин Пас.-Север.",la:52.8904,lo:30.0368},{km:216,speed:40,path:200,n:"Проба тормозов Могилёв I-II",la:53.90000,lo:30.30000},{km:285,speed:45,path:250,n:"Проба тормозов Орша Зап.-Червино",la:54.52078,lo:30.37550}]},
+'gom-orsh':{name:'Гомель → Орша',limit:100,km:[0,285],sig:[],cr:[],
+stations:[{n:"Гомель",km:0},{n:"Жлобин",km:87.0},{n:"Могилёв II",km:212.0},{n:"Орша-Центральная",km:285.0,d:"Проба тормозов"}],
+signals:[],crossings:[],warnings:[],
+brakes:[{km:0,speed:40,path:200,n:"Проба тормозов С Гомеля"},{km:87,speed:35,path:200,n:"Проба тормозов Жлобин"},{km:216,speed:40,path:200,n:"Проба тормозов Могилёв"},{km:285,speed:45,path:250,n:"Проба тормозов Орша"}]},
 
-'orsh-gom':{name:'Орша → Гомель',limit:100,km:[285,0],sig:SIG_GO,cr:CR_GO,
-stations:[{n:"Орша-Центральная",la:54.52078,lo:30.37550,d:"Проба тормозов"},{n:"Могилёв II",la:53.3250,lo:28.5600},{n:"Рогачёв",la:53.10000,lo:30.05000},{n:"Жлобин",la:52.89040,lo:30.03680,d:"Граница направлений"},{n:"Гомель",la:52.43070,lo:30.99078,d:"Проба тормозов"}],
-signals:[],crossings:[],
-warnings:[{n:"70 км/ч",la:54.52078,lo:30.37550,d:"Кривая Орша-Червено",lim:70},{n:"90 км/ч",la:54.52078,lo:30.37550,d:"Кривая Орша-Червено",lim:90},{n:"110 км/ч",la:53.5770,lo:27.9150,d:"Кривая Копысь-Шклов",lim:110},{n:"100 км/ч",la:53.4130,lo:28.2610,d:"Кривая Копысь-Шклов",lim:100}],
-brakes:[{km:285,speed:45,path:250,n:"Проба тормозов Орша Зап.-Червино",la:54.52078,lo:30.37550},{km:216,speed:40,path:200,n:"Проба тормозов Могилёв I-II",la:53.90000,lo:30.30000},{km:87,speed:35,path:200,n:"Проба тормозов Жлобин Пас.-Север.",la:52.8904,lo:30.0368},{km:0,speed:40,path:200,n:"Проба тормозов С Гомеля",la:52.4245,lo:30.995}]}
+'orsh-gom':{name:'Орша → Гомель',limit:100,km:[285,0],sig:[],cr:[],
+stations:[{n:"Орша-Центральная",km:285.0,d:"Проба тормозов"},{n:"Могилёв II",km:212.0},{n:"Жлобин",km:87.0},{n:"Гомель",km:0,d:"Проба тормозов"}],
+signals:[],crossings:[],warnings:[],
+brakes:[{km:285,speed:45,path:250,n:"Проба тормозов Орша"},{km:216,speed:40,path:200,n:"Проба тормозов Могилёв"},{km:87,speed:35,path:200,n:"Проба тормозов Жлобин"},{km:0,speed:40,path:200,n:"Проба тормозов С Гомеля"}]}
 };
 
 // ===== ВРЕМЕННЫЕ ОГРАНИЧЕНИЯ =====
 var tempRestrictions=[];
-var tempMarkers=[];
-
-function loadTempRestrictions(){
-  try{
-    var saved=localStorage.getItem('railway_temp_restrictions');
-    if(saved)tempRestrictions=JSON.parse(saved);
-  }catch(e){tempRestrictions=[];}
-  updateTempCount();
-}
-function saveTempRestrictions(){
-  try{localStorage.setItem('railway_temp_restrictions',JSON.stringify(tempRestrictions));}catch(e){}
-  updateTempCount();
-}
-function updateTempCount(){
-  var c=0;
-  if(currentKey){
-    tempRestrictions.forEach(function(t){if(t.route===currentKey)c++;});
-  }
-  document.getElementById('tempCount').textContent=c;
-}
-function openTempPanel(){
-  document.getElementById('tempPanel').classList.remove('hidden');
-  renderTempList();
-}
-function closeTempPanel(){
-  document.getElementById('tempPanel').classList.add('hidden');
-}
-function addTempRestriction(){
-  var route=document.getElementById('tempRoute').value;
-  var fromKm=parseFloat(document.getElementById('tempFromKm').value);
-  var toKm=parseFloat(document.getElementById('tempToKm').value);
-  var speed=parseInt(document.getElementById('tempSpeed').value);
-  var reason=document.getElementById('tempReason').value||'временное ограничение';
-  if(isNaN(fromKm)||isNaN(toKm)||isNaN(speed)){
-    showToast('⚠️ Заполните все поля','speed');return;
-  }
-  if(fromKm>=toKm){showToast('⚠️ Км начала должен быть меньше км конца','speed');return;}
-  tempRestrictions.push({
-    id:Date.now(),
-    route:route,
-    fromKm:fromKm,
-    toKm:toKm,
-    speed:speed,
-    reason:reason,
-    createdAt:new Date().toLocaleString('ru-RU')
-  });
-  saveTempRestrictions();
-  document.getElementById('tempFromKm').value='';
-  document.getElementById('tempToKm').value='';
-  document.getElementById('tempSpeed').value='';
-  document.getElementById('tempReason').value='';
-  renderTempList();
-  showToast('✅ Ограничение добавлено','temp');
-  log('➕ Временное: '+fromKm+'-'+toKm+' км, '+speed+' км/ч','warn');
-  // Перерисовать если маршрут активен
-  if(currentKey===route){
-    clearAll();
-    selectRoute(currentKey);
-  }
-}
-function deleteTempRestriction(id){
-  tempRestrictions=tempRestrictions.filter(function(t){return t.id!==id;});
-  saveTempRestrictions();
-  renderTempList();
-  if(currentKey){
-    clearAll();
-    selectRoute(currentKey);
-  }
-  showToast('🗑️ Ограничение удалено','speed');
-}
-function clearAllTemp(){
-  if(tempRestrictions.length===0)return;
-  if(confirm('Удалить ВСЕ временные ограничения ('+tempRestrictions.length+' шт.)?')){
-    tempRestrictions=[];
-    saveTempRestrictions();
-    renderTempList();
-    if(currentKey){
-      clearAll();
-      selectRoute(currentKey);
-    }
-    showToast('🗑️ Все ограничения удалены','speed');
-  }
-}
-function renderTempList(){
-  var list=document.getElementById('tempList');
-  if(tempRestrictions.length===0){
-    list.innerHTML='<div style="text-align:center;color:#888;padding:20px">Нет временных ограничений</div>';
-    return;
-  }
-  var html='';
-  tempRestrictions.forEach(function(t){
-    var routeNames={'lun-gom':'Лунинец→Гомель','gom-lun':'Гомель→Лунинец','gom-min':'Гомель→Минск','min-gom':'Минск→Гомель','gom-orsh':'Гомель→Орша','orsh-gom':'Орша→Гомель'};
-    html+='<div class="temp-item">';
-    html+='<div class="route">'+routeNames[t.route]+'</div>';
-    html+='<div class="km">'+fmtKm(t.fromKm)+' → '+fmtKm(t.toKm)+'</div>';
-    html+='<div class="speed">'+t.speed+' км/ч</div>';
-    html+='<div class="reason">'+t.reason+'</div>';
-    html+='<div class="date">'+t.createdAt+'</div>';
-    html+='<div class="actions"><button class="btn-del" onclick="deleteTempRestriction('+t.id+')">🗑️ Удалить</button></div>';
-    html+='</div>';
-  });
-  list.innerHTML=html;
-}
+function loadTempRestrictions(){try{var s=localStorage.getItem('temp_rest');if(s)tempRestrictions=JSON.parse(s);}catch(e){}}
+function saveTempRestrictions(){try{localStorage.setItem('temp_rest',JSON.stringify(tempRestrictions));}catch(e){}updateTempCount();}
+function updateTempCount(){var c=0;if(currentKey)tempRestrictions.forEach(function(t){if(t.route===currentKey)c++;});document.getElementById('tempCount').textContent=c;}
 
 // ===== УТИЛИТЫ =====
 function hav(a,b,c,d){var R=6371000,r=Math.PI/180;var dl=(c-a)*r,dg=(d-b)*r;var x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dg/2)*Math.sin(dg/2);return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
-function log(m,c){var d=document.createElement('div');d.className=c||'info';d.textContent='['+new Date().toLocaleTimeString()+'] '+m;var l=document.getElementById('log');l.appendChild(d);l.scrollTop=9e9;}
-function showToast(msg,cls){var t=document.getElementById('toast');t.textContent=msg;t.className='toast show'+(cls?' '+cls:'');clearTimeout(t._t);t._t=setTimeout(function(){t.className='toast';},4000);}
-function beep(f){try{var x=new(window.AudioContext||window.webkitAudioContext)();var o=x.createOscillator(),g=x.createGain();o.connect(g);g.connect(x.destination);o.frequency.value=f||800;o.type='sine';g.gain.setValueAtTime(0.3,x.currentTime);g.gain.exponentialRampToValueAtTime(0.01,x.currentTime+0.4);o.start();o.stop(x.currentTime+0.4);}catch(e){}}
+function showToast(msg,cls){var t=document.getElementById('toast');t.textContent=msg;t.className='toast show'+(cls?' '+cls:'');clearTimeout(t._t);t._t=setTimeout(function(){t.className='toast';},3000);}
+function beep(f){try{var x=new(window.AudioContext||window.webkitAudioContext)();var o=x.createOscillator(),g=x.createGain();o.connect(g);g.connect(x.destination);o.frequency.value=f||800;o.type='sine';g.gain.setValueAtTime(0.3,x.currentTime);g.gain.exponentialRampToValueAtTime(0.01,x.currentTime+0.3);o.start();o.stop(x.currentTime+0.3);}catch(e){}}
 function vibrate(p){if(navigator.vibrate)navigator.vibrate(p);}
 function buildCum(pts){var cum=[0];for(var i=1;i<pts.length;i++)cum.push(cum[i-1]+hav(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1]));return cum;}
-function kmToLatLng(pts,cum,kmStart,kmEnd,km){if(!pts||pts.length<2)return null;var total=cum[cum.length-1];var frac=(km-kmStart)/(kmEnd-kmStart);if(frac<0)frac=0;if(frac>1)frac=1;var target=frac*total;var lo=0,hi=cum.length-1;while(lo<hi-1){var mid=(lo+hi)>>1;if(cum[mid]<target)lo=mid;else hi=mid;}var seg=cum[hi]-cum[lo]||1;var t=(target-cum[lo])/seg;var a=pts[lo],b=pts[hi];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];}
 function fmtKm(km){var k=Math.floor(km),pk=Math.round((km-k)*10);return k+'км'+pk+'пк';}
 
 function getCurrentKm(pts,cum,ks,la,lo){
-    if(!pts||pts.length<2)return null;
-    var minDist=1e9,minIdx=0;
-    for(var i=0;i<pts.length;i++){
-        var d=hav(la,lo,pts[i][0],pts[i][1]);
-        if(d<minDist){minDist=d;minIdx=i;}
-    }
-    var distAlong=cum[minIdx];
-    var totalDist=cum[cum.length-1];
-    if(totalDist===0)return ks[0];
-    var frac=distAlong/totalDist;
-    return ks[0]+frac*(ks[1]-ks[0]);
+if(!pts||pts.length<2)return null;
+var minDist=1e9,minIdx=0;
+for(var i=0;i<pts.length;i++){var d=hav(la,lo,pts[i][0],pts[i][1]);if(d<minDist){minDist=d;minIdx=i;}}
+var distAlong=cum[minIdx];
+var totalDist=cum[cum.length-1];
+if(totalDist===0)return ks[0];
+var frac=distAlong/totalDist;
+return ks[0]+frac*(ks[1]-ks[0]);
 }
 
 // ===== СОСТОЯНИЕ =====
-var currentRoute=null,currentKey=null,watchId=null,la=null,lo=null,userMarker=null,routePoly=null;
-var markers=[],neutralMarkers=[],brakeMarkers=[],winterBrakeMarkers=[],notified=new Set();
-var currentSignalIdx=-1;
+var currentRoute=null,currentKey=null,watchId=null,la=null,lo=null;
+var notified=new Set();
 var trackCumCache={};
-
-function clearAll(){markers.forEach(function(m){map.removeLayer(m);});markers=[];neutralMarkers.forEach(function(m){map.removeLayer(m.marker);});neutralMarkers=[];brakeMarkers.forEach(function(m){map.removeLayer(m.marker);});brakeMarkers=[];winterBrakeMarkers.forEach(function(m){map.removeLayer(m.marker);});winterBrakeMarkers=[];tempMarkers.forEach(function(m){map.removeLayer(m.marker);});tempMarkers=[];if(routePoly){map.removeLayer(routePoly);routePoly=null;}if(userMarker){map.removeLayer(userMarker);userMarker=null;}notified.clear();currentSignalIdx=-1;}
-function addDot(lat,lng,color,r,txt){var m=L.circleMarker([lat,lng],{radius:r,color:color,fillColor:color,fillOpacity:0.9,weight:2}).addTo(map).bindPopup(txt);markers.push(m);return m;}
 
 function selectRoute(key){
 currentKey=key;currentRoute=routes[key];
 document.getElementById('routeSelect').classList.add('hidden');
-['mainPanel','mapSwitch','controls','legend'].forEach(function(id){document.getElementById(id).classList.remove('hidden');});
-document.getElementById('log').style.display='block';
-document.getElementById('klubDisplay').style.display='none';
-document.getElementById('klubObjects').innerHTML='';
-clearAll();
-log('Маршрут: '+currentRoute.name,'ok');
+document.getElementById('mainContainer').classList.remove('hidden');
+document.getElementById('routeName').textContent=currentRoute.name;
+document.getElementById('speedLimit').textContent='Допустимая: '+currentRoute.limit+' км/ч';
 var pts=TRACKS[key];var cum=pts?buildCum(pts):null;var ks=currentRoute.km;
 trackCumCache[key]={pts:pts,cum:cum};
-if(pts&&pts.length>1){routePoly=L.polyline(pts,{color:'#00c7be',weight:4,opacity:0.8}).addTo(map);}
-else{routePoly=L.polyline(currentRoute.stations.map(function(s){return[s.la,s.lo];}),{color:'#00c7be',weight:3,opacity:0.7,dashArray:'10,5'}).addTo(map);}
-currentRoute.stations.forEach(function(s){addDot(s.la,s.lo,'#00aaff',8,'🚉 '+s.n+(s.d?'<br>'+s.d:''));});
-(currentRoute.signals||[]).forEach(function(s){addDot(s.la,s.lo,'#00ff88',5,'🚦 '+s.n);});
-(currentRoute.crossings||[]).forEach(function(c){addDot(c.la,c.lo,'#ff8800',6,'🚧 '+c.n);});
-(currentRoute.warnings||[]).forEach(function(w){addDot(w.la,w.lo,'#ff3b3b',6,'⚠️ '+w.n+'<br>'+w.d);});
-if(pts&&cum&&currentRoute.sig){var n1=0;currentRoute.sig.forEach(function(s){var ll=kmToLatLng(pts,cum,ks[0],ks[1],s.km);if(!ll)return;
-var col='#00ff88';
-if(s.type==='route')col='#ff00ff';
-if(s.type==='maneuver')col='#ffff00';
-if(s.type==='freq')col='#ffff00';
-addDot(ll[0],ll[1],col,5,'🚦 '+s.n+'<br>'+fmtKm(s.km));n1++;});log('Светофоров: '+n1,'ok');}
-if(pts&&cum&&currentRoute.cr){var n2=0;currentRoute.cr.forEach(function(c){var ll=kmToLatLng(pts,cum,ks[0],ks[1],c.km);if(!ll)return;addDot(ll[0],ll[1],'#ff8800',6,'🚧 '+c.n+'<br>'+fmtKm(c.km));n2++;});log('Переездов: '+n2,'ok');}
-(currentRoute.brakes||[]).forEach(function(b){var ll=pts&&cum?kmToLatLng(pts,cum,ks[0],ks[1],b.km):null;if(!ll)ll=[b.la,b.lo];var lbl='🛑 '+b.n+'<br>'+b.speed+' км/ч, '+b.path+' м';var m=L.circleMarker(ll,{radius:7,color:'#aa55ff',fillColor:'#aa55ff',fillOpacity:0.9,weight:2}).addTo(map).bindPopup(lbl);brakeMarkers.push({marker:m,latlng:L.latLng(ll[0],ll[1]),label:b.n,speed:b.speed,path:b.path,done:false,km:b.km});});
-var wb=WINTER_BRAKES[key];
-if(wb&&wb.length&&pts&&cum){wb.forEach(function(b){var ll=kmToLatLng(pts,cum,ks[0],ks[1],b.km);if(!ll)return;var lbl='❄️ '+b.n+'<br>'+b.loc+'<br>'+b.speed+' км/ч, '+b.path+' м';var m=L.circleMarker(ll,{radius:7,color:'#00ffff',fillColor:'#00ffff',fillOpacity:0.9,weight:2}).addTo(map).bindPopup(lbl);winterBrakeMarkers.push({marker:m,latlng:L.latLng(ll[0],ll[1]),label:b.n,loc:b.loc,speed:b.speed,path:b.path,done:false,km:b.km});});log('Зимних ПТ: '+wb.length,'ok');}
-var nk=NEUTRAL[key];
-if(nk&&nk.length&&pts&&cum){nk.forEach(function(n){var ll=kmToLatLng(pts,cum,ks[0],ks[1],n.km);if(!ll)return;var col=n.t==='panto'?'#ffaa00':'#ff0000';var icon=n.t==='panto'?'🔽':'⚡';var lbl=icon+' '+(n.t==='panto'?'Опустить токоприёмник':'Отключить ток')+' — '+fmtKm(n.km);var m=L.circleMarker(ll,{radius:8,color:col,fillColor:col,fillOpacity:1,weight:2}).addTo(map).bindPopup(lbl);neutralMarkers.push({marker:m,latlng:L.latLng(ll[0],ll[1]),label:lbl,done:false,km:n.km});});log('Нейтралей: '+neutralMarkers.length,'ok');}
-// ⭐ Временные ограничения для текущего маршрута
-if(pts&&cum){
-  var tempForRoute=tempRestrictions.filter(function(t){return t.route===key;});
-  tempForRoute.forEach(function(t){
-    var midKm=(t.fromKm+t.toKm)/2;
-    var ll=kmToLatLng(pts,cum,ks[0],ks[1],midKm);
-    if(!ll)return;
-    var lbl='⚠️ ВРЕМЕННОЕ<br>'+fmtKm(t.fromKm)+' → '+fmtKm(t.toKm)+'<br>'+t.speed+' км/ч<br>'+t.reason;
-    var m=L.circleMarker(ll,{radius:9,color:'#ffff00',fillColor:'#ffff00',fillOpacity:0.9,weight:2}).addTo(map).bindPopup(lbl);
-    tempMarkers.push({marker:m,latlng:L.latLng(ll[0],ll[1]),fromKm:t.fromKm,toKm:t.toKm,speed:t.speed,reason:t.reason,id:t.id});
-  });
-  if(tempForRoute.length>0)log('Временных: '+tempForRoute.length,'warn');
-}
 updateTempCount();
-var b=L.latLngBounds(currentRoute.stations.map(function(s){return[s.la,s.lo];}));map.fitBounds(b,{padding:[40,40]});
+showToast('✅ Маршрут: '+currentRoute.name,'station');
 }
 
-function start(){if(!navigator.geolocation){alert('Нет GPS');return;}watchId=navigator.geolocation.watchPosition(ok,bad,{enableHighAccuracy:true,timeout:20000,maximumAge:0});document.getElementById('startBtn').style.display='none';document.getElementById('stopBtn').style.display='block';log('GPS запущен','ok');}
-function ok(p){la=p.coords.latitude;lo=p.coords.longitude;var s=p.coords.speed?p.coords.speed*3.6:0;document.getElementById('speed').textContent=Math.round(s);if(!userMarker)userMarker=L.circleMarker([la,lo],{radius:10,color:'#00ff88',fillColor:'#00ff88',fillOpacity:1,weight:3}).addTo(map);else userMarker.setLatLng([la,lo]);map.setView([la,lo],map.getZoom());find();checkNeutral();checkBrake();checkWinterBrake();updateSpeedInfo();updateKlubDisplay();}
-function bad(e){if(e.code==1)alert('Доступ запрещён. Настройки → Safari → Геолокация');log('GPS err '+e.code,'err');}
+function start(){
+if(!navigator.geolocation){alert('Нет GPS');return;}
+watchId=navigator.geolocation.watchPosition(ok,bad,{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+document.getElementById('startBtn').style.display='none';
+document.getElementById('stopBtn').style.display='block';
+}
+function ok(p){
+la=p.coords.latitude;lo=p.coords.longitude;
+var s=p.coords.speed?p.coords.speed*3.6:0;
+document.getElementById('speed').textContent=Math.round(s);
+updateAll();
+}
+function bad(e){if(e.code==1)alert('Доступ запрещён');}
 
-function find(){if(!la||!currentRoute)return;var all=currentRoute.stations.map(function(s){return{n:s.n,la:s.la,lo:s.lo,d:s.d,t:'st'};}).concat((currentRoute.warnings||[]).map(function(w){return{n:w.n,la:w.la,lo:w.lo,d:w.d,t:'wn'};}));var best=null,bd=1e9;for(var i=0;i<all.length;i++){var d=hav(la,lo,all[i].la,all[i].lo);if(d>10&&d<bd){bd=d;best=all[i];}}if(best){document.getElementById('pname').textContent=best.n;document.getElementById('pdist').textContent=bd<1000?Math.round(bd)+' м':(bd/1000).toFixed(2)+' км';document.getElementById('pdesc').textContent=best.d||'';
-if(best.t==='wn'&&bd<=1000&&!notified.has('wn'+best.n)){notified.add('wn'+best.n);showToast('⚠️ '+best.n+' — '+best.d,'speed');vibrate([200,80,200]);beep(900);}
-if(best.t==='st'&&bd<=2000&&bd>500&&!notified.has('st'+best.n)){notified.add('st'+best.n);showToast('🚉 Впереди станция '+best.n+' — '+Math.round(bd/1000*10)/10+' км','station');vibrate([100,50,100]);beep(700);}
-if(best.t==='st'&&bd<=1000&&bd>200&&!notified.has('st1'+best.n)){notified.add('st1'+best.n);showToast('🚉 Станция '+best.n+' через '+Math.round(bd)+' м','station');vibrate([150,50,150]);beep(750);}
-if(best.t==='st'&&bd<=300&&bd>50&&!notified.has('st05'+best.n)){notified.add('st05'+best.n);showToast('🚉 '+best.n+' — '+Math.round(bd)+' м','station');vibrate([200,100,200]);beep(800);}
-}}
-function checkNeutral(){if(!neutralMarkers.length||!la)return;for(var i=0;i<neutralMarkers.length;i++){var n=neutralMarkers[i];if(n.done)continue;var d=hav(la,lo,n.latlng.lat,n.latlng.lng);if(d<=500&&d>0){n.done=true;showToast(n.label,'neutral');vibrate([400,150,400,150,400]);beep(500);log('🔔 '+n.label,'warn');}}}
-function checkBrake(){if(!brakeMarkers.length||!la)return;for(var i=0;i<brakeMarkers.length;i++){var b=brakeMarkers[i];if(b.done)continue;var d=hav(la,lo,b.latlng.lat,b.latlng.lng);if(d<=300&&d>0){b.done=true;var lbl='🛑 '+b.label+' — '+b.speed+' км/ч, '+b.path+' м';showToast(lbl,'brake');vibrate([300,100,300]);beep(600);log('🛑 '+lbl,'warn');}}}
-function checkWinterBrake(){if(!winterBrakeMarkers.length||!la)return;for(var i=0;i<winterBrakeMarkers.length;i++){var b=winterBrakeMarkers[i];if(b.done)continue;var d=hav(la,lo,b.latlng.lat,b.latlng.lng);if(d<=500&&d>0){b.done=true;var lbl='❄️ '+b.label+'<br>'+b.loc+'<br>'+b.speed+' км/ч, '+b.path+' м';showToast(lbl,'winter');vibrate([500,200,500,200,500]);beep(400);log('❄️ '+lbl,'warn');}}}
-
-function updateSpeedInfo(){
-if(!la||!currentRoute)return;
+function updateAll(){
+if(!la||!currentKey)return;
 var tc=trackCumCache[currentKey];if(!tc||!tc.pts||!tc.cum)return;
 var currentKm=getCurrentKm(tc.pts,tc.cum,currentRoute.km,la,lo);
 if(currentKm===null)return;
-var nextWarning=null;
-(currentRoute.warnings||[]).forEach(function(w){
-  var wKm=currentRoute.km[0]+(hav(tc.pts[0][0],tc.pts[0][1],w.la,w.lo)/tc.cum[tc.cum.length-1])*(currentRoute.km[1]-currentRoute.km[0]);
-  if(wKm>currentKm&&(!nextWarning||wKm<nextWarning.km)){nextWarning={km:wKm,lim:w.lim,name:w.n};}
+
+// Текущий км
+document.getElementById('currentKm').textContent=fmtKm(currentKm);
+
+// Следующая станция
+var nextSt=null,nextStDist=1e9;
+currentRoute.stations.forEach(function(s){
+var stKm=s.km;
+if((currentRoute.km[1]>currentRoute.km[0]&&stKm>currentKm)||(currentRoute.km[1]<currentRoute.km[0]&&stKm<currentKm)){
+var dist=Math.abs(stKm-currentKm);
+if(dist<nextStDist){nextStDist=dist;nextSt=s;}
+}
 });
-// ⭐ Временные ограничения
-tempRestrictions.filter(function(t){return t.route===currentKey;}).forEach(function(t){
-  if(t.fromKm>currentKm&&(!nextWarning||t.fromKm<nextWarning.km)){nextWarning={km:t.fromKm,lim:t.speed,name:'⚠️ '+t.reason};}
-});
-var speedInfo=document.getElementById('speedInfo');
-if(nextWarning){
-  speedInfo.style.display='block';
-  document.getElementById('currentSpeed').textContent='Скорость: '+currentRoute.limit+' км/ч';
-  var dist=nextWarning.km-currentKm;
-  var distStr=dist>1?Math.round(dist)+' км':Math.round(dist*1000)+' м';
-  document.getElementById('nextSpeed').textContent='Через '+distStr+': '+nextWarning.lim+' км/ч ('+nextWarning.name+')';
-}else{
-  speedInfo.style.display='none';
+if(nextSt){
+document.getElementById('nextStation').textContent=nextSt.n+(nextSt.d?' ('+nextSt.d+')':'');
+document.getElementById('stationDist').textContent=Math.round(nextStDist*1000)+' м';
+if(nextStDist<=2&&!notified.has('st_'+nextSt.n)){
+notified.add('st_'+nextSt.n);
+showToast('🚉 '+nextSt.n+' — '+Math.round(nextStDist*1000)+' м','station');
+vibrate([200,100,200]);beep(700);
 }
 }
 
-function updateKlubDisplay(){
-if(!la||!currentRoute)return;
-var tc=trackCumCache[currentKey];
-if(!tc||!tc.pts||!tc.cum){document.getElementById('klubDisplay').style.display='none';return;}
-var currentKm=getCurrentKm(tc.pts,tc.cum,currentRoute.km,la,lo);
-if(currentKm===null)return;
-
-document.getElementById('klubDisplay').style.display='block';
-document.getElementById('klubKm').textContent=fmtKm(currentKm);
-
-var objects=[];
-(currentRoute.sig||[]).forEach(function(s){
-  if(s.km>currentKm){
-    var t=s.type==='entry'?'С-вх':s.type==='exit'?'С-вых':s.type==='route'?'С-марш':s.type==='freq'?'Част':s.type==='maneuver'?'Ман':'С-прох';
-    objects.push({km:s.km,name:s.n,cls:t,dist:s.km-currentKm});
-  }
-});
-(currentRoute.warnings||[]).forEach(function(w){
-  var wKm=currentRoute.km[0]+(hav(tc.pts[0][0],tc.pts[0][1],w.la,w.lo)/tc.cum[tc.cum.length-1])*(currentRoute.km[1]-currentRoute.km[0]);
-  if(wKm>currentKm)objects.push({km:wKm,name:w.n+' ('+w.lim+')',cls:'Огр',dist:wKm-currentKm});
-});
-brakeMarkers.forEach(function(b){
-  if(b.km>currentKm)objects.push({km:b.km,name:'ПТ '+b.speed,cls:'ПТ',dist:b.km-currentKm});
-});
-winterBrakeMarkers.forEach(function(b){
-  if(b.km>currentKm)objects.push({km:b.km,name:'❄️'+b.label,cls:'ЗПТ',dist:b.km-currentKm});
-});
-neutralMarkers.forEach(function(n){
-  if(n.km>currentKm)objects.push({km:n.km,name:n.type==='panto'?'Опустить ТП':'Нейтраль',cls:n.type==='panto'?'ТП':'Н',dist:n.km-currentKm});
-});
-(currentRoute.cr||[]).forEach(function(c){
-  if(c.km>currentKm)objects.push({km:c.km,name:'Переезд',cls:'ПР',dist:c.km-currentKm});
-});
-// ⭐ Временные ограничения
-tempRestrictions.filter(function(t){return t.route===currentKey;}).forEach(function(t){
-  if(t.fromKm>currentKm){
-    objects.push({km:t.fromKm,name:t.speed+' км/ч ('+t.reason+')',cls:'ВРЕМ',dist:t.fromKm-currentKm,temp:true});
-  }
-});
-
-objects.sort(function(a,b){return a.dist-b.dist;});
-
-var html='';
-var alerts=[];
-objects.slice(0,6).forEach(function(o){
-  var distM=o.dist*1000;
-  var level='ok',lvlText='  ';
-  if(distM<=300){level='t';lvlText='Т';}
-  else if(distM<=500){level='p2';lvlText='П2';}
-  else if(distM<=1000){level='p1';lvlText='П1';}
-  if(o.temp)level='temp';
-  html+='<div class="klub-obj '+level+'"><span>'+lvlText+' ['+o.cls+'] '+o.name+'</span><span>'+Math.round(distM)+' м</span></div>';
-  if(level!=='ok'&&level!=='temp')alerts.push({obj:o,level:level});
-  if(level==='temp'&&distM<=1000&&!notified.has('temp_'+o.name)){
-    notified.add('temp_'+o.name);
-    alerts.push({obj:o,level:'p1'});
-  }
-});
-document.getElementById('klubObjects').innerHTML=html||'<div class="klub-obj ok"><span>🏁 Конец маршрута</span><span>—</span></div>';
-
-alerts.forEach(function(a){
-  var key=a.obj.name+'_'+a.level;
-  if(!notified.has(key)){
-    notified.add(key);
-    if(a.level==='t'){
-      showToast('🔴 '+a.obj.cls+' '+a.obj.name+' — '+Math.round(a.obj.dist*1000)+' м','neutral');
-      vibrate([500,100,500,100,500]);beep(400);
-    } else if(a.level==='p2'){
-      showToast('🟠 '+a.obj.cls+' '+a.obj.name+' — '+Math.round(a.obj.dist*1000)+' м','brake');
-      vibrate([300,100,300]);beep(600);
-    } else {
-      showToast('🟡 '+a.obj.cls+' '+a.obj.name+' — '+Math.round(a.obj.dist*1000)+' м','speed');
-      vibrate([150,50,150]);beep(800);
-    }
-  }
-});
-
+// Светофоры
 var sigList=currentRoute.sig||[];
-var lastPassed=null,nextSignal=null;
+var lastPassed=null,nextSig=null;
 for(var i=0;i<sigList.length;i++){
-  var s=sigList[i];
-  if(s.km<=currentKm){lastPassed=s;}
-  else if(!nextSignal){nextSignal=s;}
+var s=sigList[i];
+var passed=(currentRoute.km[1]>currentRoute.km[0])?(s.km<=currentKm):(s.km>=currentKm);
+if(passed)lastPassed=s;
+else if(!nextSig)nextSig=s;
 }
-var signalInfo=document.getElementById('signalInfo');
-signalInfo.style.display='block';
 if(lastPassed){
-  var typeText='';
-  if(lastPassed.type==='entry')typeText='ВХОДНОЙ';
-  else if(lastPassed.type==='exit')typeText='ВЫХОДНОЙ';
-  else if(lastPassed.type==='route')typeText='МАРШРУТНЫЙ';
-  else if(lastPassed.type==='freq')typeText='СМЕНА ЧАСТОТЫ';
-  else if(lastPassed.type==='maneuver')typeText='МАНЕВРОВЫЙ';
-  else typeText='ПРОХОДНОЙ';
-  document.getElementById('passedSignal').textContent='✅ Пройден '+typeText+': '+lastPassed.n;
-  if(currentSignalIdx!==sigList.indexOf(lastPassed)){
-    currentSignalIdx=sigList.indexOf(lastPassed);
-    log('✅ Пройден: '+lastPassed.n+' ('+fmtKm(lastPassed.km)+')','ok');
-  }
-} else {
-  document.getElementById('passedSignal').textContent='🚂 Старт маршрута';
+var lt=lastPassed.type==='entry'?'ВХОДНОЙ':lastPassed.type==='exit'?'ВЫХОДНОЙ':lastPassed.type==='route'?'МАРШРУТНЫЙ':lastPassed.type==='warning'?'ПРЕДУПР.':lastPassed.type==='also'?'ЗНАК':'ПРОХОДНОЙ';
+document.getElementById('passedSignal').textContent=lt+': '+lastPassed.n;
+}else{document.getElementById('passedSignal').textContent='---';}
+if(nextSig){
+var nt=nextSig.type==='entry'?'ВХОДНОЙ':nextSig.type==='exit'?'ВЫХОДНОЙ':nextSig.type==='route'?'МАРШРУТНЫЙ':nextSig.type==='warning'?'ПРЕДУПР.':nextSig.type==='also'?'ЗНАК':'ПРОХОДНОЙ';
+var dist=Math.abs(nextSig.km-currentKm);
+document.getElementById('nextSignal').textContent=nt+': '+nextSig.n+' ('+Math.round(dist*1000)+' м)';
+}else{document.getElementById('nextSignal').textContent='---';}
+
+// Ограничения скорости
+var nextWarn=null;
+(currentRoute.warnings||[]).forEach(function(w){
+var wKm=w.km;
+if((currentRoute.km[1]>currentRoute.km[0]&&wKm>currentKm)||(currentRoute.km[1]<currentRoute.km[0]&&wKm<currentKm)){
+var dist=Math.abs(wKm-currentKm);
+if(!nextWarn||dist<nextWarn.dist){nextWarn={dist:dist,lim:w.lim,name:w.n};}
 }
-if(nextSignal){
-  var ntype='';
-  if(nextSignal.type==='entry')ntype='ВХОДНОЙ';
-  else if(nextSignal.type==='exit')ntype='ВЫХОДНОЙ';
-  else if(nextSignal.type==='route')ntype='МАРШРУТНЫЙ';
-  else if(nextSignal.type==='freq')ntype='СМЕНА ЧАСТОТЫ';
-  else if(nextSignal.type==='maneuver')ntype='МАНЕВРОВЫЙ';
-  else ntype='ПРОХОДНОЙ';
-  var dist=nextSignal.km-currentKm;
-  var distStr=dist>1?Math.round(dist)+' км':Math.round(dist*1000)+' м';
-  document.getElementById('nextSignal').textContent='🚦 Впереди '+ntype+': '+nextSignal.n+' ('+distStr+')';
-} else {
-  document.getElementById('nextSignal').textContent='🏁 Конец маршрута';
+});
+if(nextWarn){
+document.getElementById('nextWarning').textContent=nextWarn.lim+' км/ч через '+Math.round(nextWarn.dist*1000)+' м ('+nextWarn.name+')';
+if(nextWarn.dist<=1&&!notified.has('wn_'+nextWarn.name)){
+notified.add('wn_'+nextWarn.name);
+showToast('⚠️ '+nextWarn.lim+' км/ч — '+nextWarn.name,'speed');
+vibrate([200,80,200]);beep(900);
 }
+}else{document.getElementById('nextWarning').textContent='---';}
+
+// Пробы тормозов
+var nextBrake=null;
+(currentRoute.brakes||[]).forEach(function(b){
+var bKm=b.km;
+if((currentRoute.km[1]>currentRoute.km[0]&&bKm>currentKm)||(currentRoute.km[1]<currentRoute.km[0]&&bKm<currentKm)){
+var dist=Math.abs(bKm-currentKm);
+if(!nextBrake||dist<nextBrake.dist){nextBrake={dist:dist,speed:b.speed,path:b.path,name:b.n};}
+}
+});
+if(nextBrake){
+document.getElementById('nextBrake').textContent=nextBrake.speed+' км/ч, '+nextBrake.path+' м через '+Math.round(nextBrake.dist*1000)+' м';
+if(nextBrake.dist<=0.3&&!notified.has('br_'+nextBrake.name)){
+notified.add('br_'+nextBrake.name);
+showToast('🛑 '+nextBrake.name+' — '+nextBrake.speed+' км/ч','brake');
+vibrate([300,100,300]);beep(600);
+}
+}else{document.getElementById('nextBrake').textContent='---';}
+
+// Зимние ПТ
+var nextWinter=null;
+var wb=WINTER_BRAKES[currentKey]||[];
+wb.forEach(function(b){
+var bKm=b.km;
+if((currentRoute.km[1]>currentRoute.km[0]&&bKm>currentKm)||(currentRoute.km[1]<currentRoute.km[0]&&bKm<currentKm)){
+var dist=Math.abs(bKm-currentKm);
+if(!nextWinter||dist<nextWinter.dist){nextWinter={dist:dist,speed:b.speed,path:b.path,loc:b.loc};}
+}
+});
+if(nextWinter){
+document.getElementById('nextWinter').textContent=nextWinter.speed+' км/ч через '+Math.round(nextWinter.dist*1000)+' м';
+if(nextWinter.dist<=0.5&&!notified.has('wb_'+nextWinter.loc)){
+notified.add('wb_'+nextWinter.loc);
+showToast('❄️ Зимняя ПТ: '+nextWinter.loc,'winter');
+vibrate([500,200,500]);beep(400);
+}
+}else{document.getElementById('nextWinter').textContent='---';}
+
+// Нейтрали
+var nextNeutral=null;
+var nk=NEUTRAL[currentKey]||[];
+nk.forEach(function(n){
+var nKm=n.km;
+if((currentRoute.km[1]>currentRoute.km[0]&&nKm>currentKm)||(currentRoute.km[1]<currentRoute.km[0]&&nKm<currentKm)){
+var dist=Math.abs(nKm-currentKm);
+if(!nextNeutral||dist<nextNeutral.dist){nextNeutral={dist:dist,type:n.t,km:nKm};}
+}
+});
+if(nextNeutral){
+var icon=nextNeutral.type==='panto'?'🔽':'⚡';
+var txt=nextNeutral.type==='panto'?'Опустить ТП':'Нейтраль';
+document.getElementById('nextNeutral').textContent=icon+' '+txt+' через '+Math.round(nextNeutral.dist*1000)+' м';
+if(nextNeutral.dist<=0.5&&!notified.has('n_'+nextNeutral.km)){
+notified.add('n_'+nextNeutral.km);
+showToast(icon+' '+txt+' — '+fmtKm(nextNeutral.km),'neutral');
+vibrate([400,150,400]);beep(500);
+}
+}else{document.getElementById('nextNeutral').textContent='---';}
+
+// Временные ограничения
+var nextTemp=null;
+tempRestrictions.filter(function(t){return t.route===currentKey;}).forEach(function(t){
+var tKm=t.fromKm;
+if((currentRoute.km[1]>currentRoute.km[0]&&tKm>currentKm)||(currentRoute.km[1]<currentRoute.km[0]&&tKm<currentKm)){
+var dist=Math.abs(tKm-currentKm);
+if(!nextTemp||dist<nextTemp.dist){nextTemp={dist:dist,speed:t.speed,reason:t.reason};}
+}
+});
+if(nextTemp){
+document.getElementById('nextTemp').textContent=nextTemp.speed+' км/ч через '+Math.round(nextTemp.dist*1000)+' м';
+if(nextTemp.dist<=1&&!notified.has('temp_'+nextTemp.reason)){
+notified.add('temp_'+nextTemp.reason);
+showToast('⚠️ Временно: '+nextTemp.speed+' км/ч — '+nextTemp.reason,'temp');
+vibrate([150,50,150]);beep(800);
+}
+}else{document.getElementById('nextTemp').textContent='---';}
 }
 
-function stop(){if(watchId){navigator.geolocation.clearWatch(watchId);watchId=null;}document.getElementById('startBtn').style.display='block';document.getElementById('stopBtn').style.display='none';document.getElementById('speed').textContent='0';document.getElementById('pname').textContent='Нажмите старт';document.getElementById('pdist').textContent='--- м';document.getElementById('pdesc').textContent='';document.getElementById('klubDisplay').style.display='none';document.getElementById('speedInfo').style.display='none';document.getElementById('signalInfo').style.display='none';if(userMarker){map.removeLayer(userMarker);userMarker=null;}notified.clear();neutralMarkers.forEach(function(n){n.done=false;});brakeMarkers.forEach(function(b){b.done=false;});winterBrakeMarkers.forEach(function(b){b.done=false;});currentSignalIdx=-1;}
+function stop(){
+if(watchId){navigator.geolocation.clearWatch(watchId);watchId=null;}
+document.getElementById('startBtn').style.display='block';
+document.getElementById('stopBtn').style.display='none';
+document.getElementById('speed').textContent='0';
+notified.clear();
+}
+
+// Временные ограничения
+function openTempPanel(){document.getElementById('tempPanel').classList.remove('hidden');renderTempList();}
+function closeTempPanel(){document.getElementById('tempPanel').classList.add('hidden');}
+function addTempRestriction(){
+var route=document.getElementById('tempRoute').value;
+var fromKm=parseFloat(document.getElementById('tempFromKm').value);
+var toKm=parseFloat(document.getElementById('tempToKm').value);
+var speed=parseInt(document.getElementById('tempSpeed').value);
+var reason=document.getElementById('tempReason').value||'временное ограничение';
+if(isNaN(fromKm)||isNaN(toKm)||isNaN(speed)){showToast('⚠️ Заполните все поля','speed');return;}
+tempRestrictions.push({id:Date.now(),route:route,fromKm:fromKm,toKm:toKm,speed:speed,reason:reason,createdAt:new Date().toLocaleString('ru-RU')});
+saveTempRestrictions();
+document.getElementById('tempFromKm').value='';document.getElementById('tempToKm').value='';document.getElementById('tempSpeed').value='';document.getElementById('tempReason').value='';
+renderTempList();showToast('✅ Добавлено','temp');
+}
+function deleteTempRestriction(id){tempRestrictions=tempRestrictions.filter(function(t){return t.id!==id;});saveTempRestrictions();renderTempList();}
+function clearAllTemp(){if(tempRestrictions.length===0)return;if(confirm('Удалить все ограничения?')){tempRestrictions=[];saveTempRestrictions();renderTempList();showToast('🗑️ Удалено','speed');}}
+function renderTempList(){
+var list=document.getElementById('tempList');
+if(tempRestrictions.length===0){list.innerHTML='<div style="text-align:center;color:#888;padding:15px">Нет ограничений</div>';return;}
+var html='';var routeNames={'lun-gom':'Лунинец→Гомель','gom-lun':'Гомель→Лунинец','gom-min':'Гомель→Минск','min-gom':'Минск→Гомель','gom-orsh':'Гомель→Орша','orsh-gom':'Орша→Гомель'};
+tempRestrictions.forEach(function(t){
+html+='<div class="temp-item"><div class="route">'+routeNames[t.route]+'</div><div class="km">'+fmtKm(t.fromKm)+' → '+fmtKm(t.toKm)+'</div><div class="speed">'+t.speed+' км/ч</div><div class="reason">'+t.reason+'</div><button class="btn-del" onclick="deleteTempRestriction('+t.id+')">🗑️ Удалить</button></div>';
+});
+list.innerHTML=html;
+}
+
 document.getElementById('startBtn').addEventListener('click',start);
 document.getElementById('stopBtn').addEventListener('click',stop);
 document.getElementById('tempBtn').addEventListener('click',openTempPanel);
 loadTempRestrictions();
-log('Скрипт загружен','ok');
 </script>
 </body>
 </html>
