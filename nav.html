@@ -9,70 +9,65 @@
 html,body{height:100%;overflow:hidden}
 body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:flex;flex-direction:column}
 #routeSelect{position:fixed;top:0;left:0;right:0;bottom:0;background:#0a0e17;z-index:3000;display:flex;flex-direction:column;justify-content:center;padding:20px}
-#routeSelect h2{text-align:center;margin-bottom:20px;font-size:26px;color:#4fc3f7}
-.route-btn{width:100%;padding:18px;margin-bottom:12px;border:1px solid #1e3a5f;border-radius:10px;font-size:18px;font-weight:600;color:#fff;background:#0d1b2a;cursor:pointer}
+#routeSelect h2{text-align:center;margin-bottom:20px;font-size:28px;color:#4fc3f7}
+.route-btn{width:100%;padding:20px;margin-bottom:12px;border:1px solid #1e3a5f;border-radius:10px;font-size:20px;font-weight:600;color:#fff;background:#0d1b2a;cursor:pointer}
 .route-btn:active{background:#1e3a5f}
 #mainContainer{display:none;height:100vh;flex-direction:column;padding:6px}
 
 .top-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1e3a5f;border:1px solid #1e3a5f;border-radius:10px;overflow:hidden;margin-bottom:6px;flex-shrink:0}
-.top-cell{background:#0a0e17;padding:12px 14px}
-.top-cell .label{color:#8899aa;font-size:14px;margin-bottom:4px}
-.top-cell .value{color:#fff;font-size:32px;font-weight:700}
+.top-cell{background:#0a0e17;padding:14px 16px}
+.top-cell .label{color:#8899aa;font-size:16px;margin-bottom:4px}
+.top-cell .value{color:#fff;font-size:36px;font-weight:700}
 .top-cell .value.station{color:#4fc3f7}
 .top-cell .value.timer{color:#fff}
-.top-cell .sub{color:#4fc3f7;font-size:22px;font-weight:700;float:right}
+.top-cell .sub{color:#4fc3f7;font-size:24px;font-weight:700;float:right}
 
 .speedo-wrap{flex:1;background:#0a0e17;border:1px solid #1e3a5f;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-height:0;margin-bottom:6px}
 .speedo-wrap svg{width:100%;height:auto;max-height:100%}
-.speedo-text{position:absolute;text-align:center;pointer-events:none}
-.speedo-text .cur{font-size:26px;font-weight:700;color:#fff}
-.speedo-text .lim{font-size:22px;color:#4fc3f7;font-weight:600;margin-top:4px}
-.speedo-text .sig{font-size:20px;color:#fff;margin-top:6px}
-.speedo-text .sig .type{color:#4caf50;font-weight:700}
 
 .bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1e3a5f;border:1px solid #1e3a5f;border-radius:10px;overflow:hidden;margin-bottom:6px;flex-shrink:0}
-.bot-cell{background:#0a0e17;padding:12px 14px;text-align:center;min-height:50px;display:flex;flex-direction:column;justify-content:center}
-.bot-cell .label{color:#8899aa;font-size:14px}
-.bot-cell .value{color:#fff;font-size:18px;font-weight:600;margin-top:3px}
+.bot-cell{background:#0a0e17;padding:14px 16px;text-align:center;min-height:55px;display:flex;flex-direction:column;justify-content:center}
+.bot-cell .label{color:#8899aa;font-size:16px}
+.bot-cell .value{color:#fff;font-size:20px;font-weight:600;margin-top:3px}
 .bot-cell .value.warn{color:#ffeb3b}
 .bot-cell .value.danger{color:#f44336}
 .bot-cell .value.neutral{color:#f44336}
 .bot-cell .value.winter{color:#4fc3f7}
 
 .bottom-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;flex-shrink:0}
-.bottom-btns button{padding:16px;border:none;border-radius:10px;font-size:17px;font-weight:700;color:#fff;cursor:pointer;background:#0d1b2a;border:1px solid #1e3a5f}
+.bottom-btns button{padding:18px;border:none;border-radius:10px;font-size:19px;font-weight:700;color:#fff;cursor:pointer;background:#0d1b2a;border:1px solid #1e3a5f}
 .bottom-btns button:active{background:#1e3a5f}
 .bottom-btns .btn-start{background:#4caf50;border-color:#4caf50;color:#fff}
 .bottom-btns .btn-stop{background:#f44336;border-color:#f44336}
 
 #tempPanel,#speedsPanel{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#0a0e17;z-index:4000;padding:15px;overflow-y:auto}
-#tempPanel h2,#speedsPanel h2{color:#4fc3f7;margin-bottom:12px;text-align:center;font-size:20px}
+#tempPanel h2,#speedsPanel h2{color:#4fc3f7;margin-bottom:12px;text-align:center;font-size:22px}
 .temp-form{background:#0d1b2a;padding:12px;border-radius:8px;margin-bottom:12px;border:1px solid #1e3a5f}
-.temp-form label{display:block;color:#8899aa;font-size:13px;margin-bottom:3px;margin-top:10px}
-.temp-form input,.temp-form select,.temp-form textarea{width:100%;padding:10px;background:#0a0e17;border:1px solid #1e3a5f;border-radius:6px;color:#fff;font-size:15px}
+.temp-form label{display:block;color:#8899aa;font-size:14px;margin-bottom:3px;margin-top:10px}
+.temp-form input,.temp-form select,.temp-form textarea{width:100%;padding:10px;background:#0a0e17;border:1px solid #1e3a5f;border-radius:6px;color:#fff;font-size:16px}
 .temp-list{background:#0d1b2a;padding:10px;border-radius:8px;max-height:30vh;overflow-y:auto;border:1px solid #1e3a5f}
 .temp-item{background:#0a0e17;padding:10px;border-radius:6px;margin-bottom:8px;border-left:3px solid #ff9800}
-.temp-item .route{color:#4fc3f7;font-size:12px}.temp-item .km{color:#ff9800;font-weight:700;font-size:14px}.temp-item .speed{color:#f44336;font-weight:700;font-size:16px}.temp-item .reason{color:#8899aa;font-size:12px}
-.temp-item button{padding:6px 10px;font-size:12px;background:#f44336;margin-top:6px;border:none;border-radius:4px;color:#fff}
-.btn-close{background:#1e3a5f;margin-top:10px;width:100%;padding:14px;border:none;border-radius:8px;color:#fff;font-size:16px}
-.btn-clear{background:#f44336;margin-top:10px;width:100%;padding:14px;border:none;border-radius:8px;color:#fff;font-size:16px}
-.btn-add{background:#4caf50;color:#fff;margin-top:10px;width:100%;padding:14px;border:none;border-radius:8px;font-size:16px;font-weight:700}
+.temp-item .route{color:#4fc3f7;font-size:13px}.temp-item .km{color:#ff9800;font-weight:700;font-size:15px}.temp-item .speed{color:#f44336;font-weight:700;font-size:17px}.temp-item .reason{color:#8899aa;font-size:13px}
+.temp-item button{padding:6px 10px;font-size:13px;background:#f44336;margin-top:6px;border:none;border-radius:4px;color:#fff}
+.btn-close{background:#1e3a5f;margin-top:10px;width:100%;padding:14px;border:none;border-radius:8px;color:#fff;font-size:17px}
+.btn-clear{background:#f44336;margin-top:10px;width:100%;padding:14px;border:none;border-radius:8px;color:#fff;font-size:17px}
+.btn-add{background:#4caf50;color:#fff;margin-top:10px;width:100%;padding:14px;border:none;border-radius:8px;font-size:17px;font-weight:700}
 .winter-toggle{background:#0d1b2a;padding:12px;border-radius:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;border:1px solid #4fc3f7}
-.winter-toggle label{color:#4fc3f7;font-size:15px}
+.winter-toggle label{color:#4fc3f7;font-size:16px}
 .toggle-switch{position:relative;width:54px;height:28px}.toggle-switch input{opacity:0;width:0;height:0}
 .toggle-slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#1e3a5f;border-radius:28px;transition:0.3s}
 .toggle-slider:before{position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:0.3s}
 .toggle-switch input:checked+.toggle-slider{background:#4fc3f7}
 .toggle-switch input:checked+.toggle-slider:before{transform:translateX(26px)}
-.speeds-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.speeds-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
 .speeds-table th,.speeds-table td{border:1px solid #1e3a5f;padding:6px;text-align:center}
-.speeds-table th{background:#0d1b2a;color:#4fc3f7;font-size:14px}
-.speeds-table td{background:#0a0e17;font-size:13px}
+.speeds-table th{background:#0d1b2a;color:#4fc3f7;font-size:15px}
+.speeds-table td{background:#0a0e17;font-size:14px}
 .speeds-table tr.highlight td{background:#1a1a00;color:#ffeb3b}
 .speed-mode{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
-.speed-mode button{flex:1;max-width:140px;background:#0d1b2a;border:1px solid #1e3a5f;color:#fff;padding:12px;border-radius:8px;font-size:16px}
+.speed-mode button{flex:1;max-width:140px;background:#0d1b2a;border:1px solid #1e3a5f;color:#fff;padding:12px;border-radius:8px;font-size:17px}
 .speed-mode button.active{background:#1e3a5f;border-color:#4fc3f7}
-#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#0d1b2a;color:#fff;padding:14px 20px;border-radius:18px;font-size:15px;font-weight:700;z-index:5000;display:none;border:2px solid #1e3a5f;text-align:center;max-width:90%}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#0d1b2a;color:#fff;padding:14px 20px;border-radius:18px;font-size:16px;font-weight:700;z-index:5000;display:none;border:2px solid #1e3a5f;text-align:center;max-width:90%}
 #toast.show{display:block;animation:fadeIn 0.3s}
 #toast.neutral{border-color:#f44336;background:#300}#toast.brake{border-color:#9c27b0;background:#303}#toast.speed{border-color:#f44336;background:#300}#toast.station{border-color:#4fc3f7;background:#033}#toast.winter{border-color:#4fc3f7;background:#033}#toast.temp{border-color:#ff9800;background:#320}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -112,12 +107,13 @@ body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:
 <circle id="redMark" cx="0" cy="0" r="8" fill="#f44336" stroke="#fff" stroke-width="2"/>
 <line id="needle" x1="150" y1="170" x2="150" y2="170" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
 <circle cx="150" cy="170" r="10" fill="#4fc3f7" stroke="#fff" stroke-width="2"/>
+<!-- Цифра 1: фактическая скорость (левая часть) -->
+<text id="actualSpeedText" x="60" y="80" font-family="sans-serif" font-size="32" fill="#fff" font-weight="700" text-anchor="middle">0</text>
+<!-- Цифра 2: допустимая скорость (правая часть) -->
+<text id="limitSpeedText" x="240" y="80" font-family="sans-serif" font-size="32" fill="#4fc3f7" font-weight="700" text-anchor="middle">120</text>
+<!-- Цифра 3: тип светофора (внизу) -->
+<text id="sigTypeText" x="150" y="195" font-family="sans-serif" font-size="18" fill="#4caf50" font-weight="700" text-anchor="middle">---</text>
 </svg>
-<div class="speedo-text" style="bottom:16%;left:50%;transform:translateX(-50%)">
-<div class="cur" id="speedText">скорость: 0 км/ч</div>
-<div class="lim" id="limitText">допустимая скорость: 120 км/ч</div>
-<div class="sig" id="sigText">впереди светофор: <span class="type">---</span></div>
-</div>
 </div>
 <div class="bottom-grid">
 <div class="bot-cell"><div class="label">огранич. скорости</div><div class="value warn" id="nextWarning">---</div></div>
@@ -192,8 +188,8 @@ var gp=speedToXY(displaySpeed);
 document.getElementById('needle').setAttribute('x2',gp.x);document.getElementById('needle').setAttribute('y2',gp.y);
 var rp=speedToXY(displayLimit);
 document.getElementById('redMark').setAttribute('cx',rp.x);document.getElementById('redMark').setAttribute('cy',rp.y);
-document.getElementById('speedText').textContent='скорость: '+Math.round(displaySpeed)+' км/ч';
-document.getElementById('limitText').textContent='допустимая скорость: '+Math.round(displayLimit)+' км/ч';
+document.getElementById('actualSpeedText').textContent=Math.round(displaySpeed);
+document.getElementById('limitSpeedText').textContent=Math.round(displayLimit);
 requestAnimationFrame(animateSpeedometer);
 }
 function hav(a,b,c,d){var R=6371000,r=Math.PI/180;var dl=(c-a)*r,dg=(d-b)*r;var x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dg/2)*Math.sin(dg/2);return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
@@ -202,13 +198,22 @@ function beep(f){try{var x=new(window.AudioContext||window.webkitAudioContext)()
 function vibrate(p){if(navigator.vibrate)navigator.vibrate(p);}
 function buildCum(pts){var cum=[0];for(var i=1;i<pts.length;i++)cum.push(cum[i-1]+hav(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1]));return cum;}
 function fmtKm(km){var k=Math.floor(km),pk=Math.round((km-k)*10);return k+'км'+pk+'пк';}
+function fmtDist(meters){
+if(meters>=1000){
+var km=Math.floor(meters/1000);
+var m=Math.round(meters%1000);
+return km+' км '+m+' м';
+}else{
+return Math.round(meters)+' м';
+}
+}
 function getCurrentKm(pts,cum,ks,la,lo){if(!pts||pts.length<2)return null;var minDist=1e9,minIdx=0;for(var i=0;i<pts.length;i++){var d=hav(la,lo,pts[i][0],pts[i][1]);if(d<minDist){minDist=d;minIdx=i;}}var distAlong=cum[minIdx];var totalDist=cum[cum.length-1];if(totalDist===0)return ks[0];var frac=distAlong/totalDist;return ks[0]+frac*(ks[1]-ks[0]);}
 function isAhead(objKm,currentKm,ks){if(ks[1]<ks[0]){return objKm<currentKm;}else{return objKm>currentKm;}}
 var stopTimerStart=null,stopTimerInterval=null;
 function startStopTimer(stationName){if(stopTimerInterval)return;stopTimerStart=Date.now();stopTimerInterval=setInterval(function(){var elapsed=Math.floor((Date.now()-stopTimerStart)/1000);var m=Math.floor(elapsed/60),s=elapsed%60;document.getElementById('timerValue').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;},1000);}
 function stopStopTimer(){if(stopTimerInterval){clearInterval(stopTimerInterval);stopTimerInterval=null;}document.getElementById('timerValue').textContent='00:00';}
 var currentRoute=null,currentKey=null,watchId=null,la=null,lo=null;var notified=new Set();var trackCumCache={};var stoppedAtStation=null,stoppedSince=null;var lastStationName='';var gpsStarted=false;
-function selectRoute(key){currentKey=key;currentRoute=routes[key];document.getElementById('routeSelect').style.display='none';document.getElementById('mainContainer').style.display='flex';var pts=TRACKS[key];var cum=pts?buildCum(pts):null;var ks=currentRoute.km;trackCumCache[key]={pts:pts,cum:cum};updateTempCount();document.getElementById('winterToggle').checked=winterEnabled;currentLimit=currentRoute.limit;displayLimit=currentRoute.limit;lastStationName='';gpsStarted=false;document.getElementById('startBtn').textContent='▶ СТАРТ';document.getElementById('startBtn').className='btn-start';showToast('✅ '+currentRoute.name,'station');}
+function selectRoute(key){currentKey=key;currentRoute=routes[key];document.getElementById('routeSelect').style.display='none';document.getElementById('mainContainer').style.display='flex';var pts=TRACKS[key];var cum=pts?buildCum(pts):null;var ks=currentRoute.km;trackCumCache[key]={pts:pts,cum:cum};updateTempCount();document.getElementById('winterToggle').checked=winterEnabled;currentLimit=currentRoute.limit;displayLimit=currentLimit;lastStationName='';gpsStarted=false;document.getElementById('startBtn').textContent='▶ СТАРТ';document.getElementById('startBtn').className='btn-start';showToast('✅ '+currentRoute.name,'station');}
 function goBack(){if(watchId){navigator.geolocation.clearWatch(watchId);watchId=null;}gpsStarted=false;document.getElementById('mainContainer').style.display='none';document.getElementById('routeSelect').style.display='flex';currentSpeed=0;currentLimit=120;displayLimit=120;notified.clear();stopStopTimer();}
 function toggleStart(){if(!gpsStarted){start();}else{stop();}}
 function start(){if(!navigator.geolocation){alert('Нет GPS');return;}watchId=navigator.geolocation.watchPosition(ok,bad,{enableHighAccuracy:true,timeout:20000,maximumAge:0});gpsStarted=true;document.getElementById('startBtn').textContent='⏹ СТОП';document.getElementById('startBtn').className='btn-stop';}
@@ -216,36 +221,36 @@ function ok(p){la=p.coords.latitude;lo=p.coords.longitude;var s=p.coords.speed?p
 function bad(e){if(e.code==1)alert('Доступ запрещён');}
 function checkStopTimer(speed){if(!currentRoute)return;var tc=trackCumCache[currentKey];if(!tc||!tc.pts||!tc.cum)return;var currentKm=getCurrentKm(tc.pts,tc.cum,currentRoute.km,la,lo);if(currentKm===null)return;var nearestSt=null,nearestDist=1e9;currentRoute.stations.forEach(function(s){var dist=Math.abs(s.km-currentKm);if(dist<nearestDist){nearestDist=dist;nearestSt=s;}});if(speed<2&&nearestDist<1.5){if(!stoppedAtStation||stoppedAtStation!==nearestSt.n){stoppedAtStation=nearestSt.n;stoppedSince=Date.now();startStopTimer(nearestSt.n);}}else if(speed>=5){if(stoppedAtStation){var elapsed=Math.floor((Date.now()-stoppedSince)/1000);if(elapsed>30){showToast('⏱️ '+stoppedAtStation+': '+Math.floor(elapsed/60)+' мин','station');}}stoppedAtStation=null;stoppedSince=null;stopStopTimer();}}
 function getSigTypeName(type){
-if(type==='entry')return 'ВХОД';
-if(type==='exit')return 'ВЫХОД';
-if(type==='route')return 'МАРШР';
-if(type==='warning')return 'ПРЕДУПР';
-if(type==='also')return 'ЗНАК';
-return 'ПРОХОД';
+if(type==='entry')return 'вх';
+if(type==='exit')return 'вых';
+if(type==='route')return 'марш';
+if(type==='warning')return 'предупр';
+if(type==='also')return 'знак';
+return 'прох';
 }
 function updateAll(){if(!la||!currentKey)return;var tc=trackCumCache[currentKey];if(!tc||!tc.pts||!tc.cum)return;var currentKm=getCurrentKm(tc.pts,tc.cum,currentRoute.km,la,lo);if(currentKm===null)return;var ks=currentRoute.km;
 var kmStr=fmtKm(currentKm);
 document.getElementById('currentKm').textContent=kmStr;
 var nextSt=null,nextStDist=1e9;currentRoute.stations.forEach(function(s){if(isAhead(s.km,currentKm,ks)){var dist=Math.abs(s.km-currentKm);if(dist<nextStDist){nextStDist=dist;nextSt=s;}}});
-if(nextSt){document.getElementById('nextStation').innerHTML=nextSt.n+'<span class="sub">'+(nextStDist>1?Math.round(nextStDist*10)/10+' км':Math.round(nextStDist*1000)+' м')+'</span>';if(nextStDist<=2&&!notified.has('st_'+nextSt.n)){notified.add('st_'+nextSt.n);showToast('🚉 '+nextSt.n,'station');vibrate([200,100,200]);beep(700);}}else{document.getElementById('nextStation').innerHTML='КОНЕЦ<span class="sub">---</span>';}
+if(nextSt){var distText=fmtDist(nextStDist*1000);document.getElementById('nextStation').innerHTML=nextSt.n+'<span class="sub">'+distText+'</span>';if(nextStDist<=2&&!notified.has('st_'+nextSt.n)){notified.add('st_'+nextSt.n);showToast('🚉 '+nextSt.n,'station');vibrate([200,100,200]);beep(700);}}else{document.getElementById('nextStation').innerHTML='КОНЕЦ<span class="sub">---</span>';}
 var sigList=currentRoute.sig||[];var lastPassed=null,nextSig=null;for(var i=0;i<sigList.length;i++){var s=sigList[i];if(!isAhead(s.km,currentKm,ks)&&Math.abs(s.km-currentKm)>0.05){lastPassed=s;}else if(isAhead(s.km,currentKm,ks)&&!nextSig){nextSig=s;}}
 var sigTypeText='---';
 if(nextSig){
 var typeName=getSigTypeName(nextSig.type);
 if(nextSig.type==='also'){
-sigTypeText='ЗНАК '+nextSig.n.replace('Знак ','');
+sigTypeText='знак '+nextSig.n.replace('Знак ','');
 }else{
 sigTypeText=typeName+' '+nextSig.n;
 }
 }
-document.getElementById('sigText').innerHTML='впереди светофор: <span class="type">'+sigTypeText+'</span>';
+document.getElementById('sigTypeText').textContent=sigTypeText;
 if(lastPassed){lastStationName=lastPassed.station||lastStationName;}
 if(lastStationName){document.getElementById('lastStation').textContent=lastStationName;}
 var nextWarn=null;(currentRoute.warnings||[]).forEach(function(w){if(isAhead(w.km,currentKm,ks)){var dist=Math.abs(w.km-currentKm);if(!nextWarn||dist<nextWarn.dist){nextWarn={dist:dist,lim:w.lim,name:w.n};}}});
-if(nextWarn){document.getElementById('nextWarning').textContent=nextWarn.lim+' км/ч / '+Math.round(nextWarn.dist*1000)+'м';currentLimit=nextWarn.lim;if(nextWarn.dist<=1&&!notified.has('wn_'+nextWarn.name)){notified.add('wn_'+nextWarn.name);showToast('⚠️ '+nextWarn.lim+' км/ч','speed');vibrate([200,80,200]);beep(900);}}else{currentLimit=currentRoute.limit;document.getElementById('nextWarning').textContent='---';}
+if(nextWarn){document.getElementById('nextWarning').textContent=nextWarn.lim+' км/ч / '+fmtDist(nextWarn.dist*1000);currentLimit=nextWarn.lim;if(nextWarn.dist<=1&&!notified.has('wn_'+nextWarn.name)){notified.add('wn_'+nextWarn.name);showToast('⚠️ '+nextWarn.lim+' км/ч','speed');vibrate([200,80,200]);beep(900);}}else{currentLimit=currentRoute.limit;document.getElementById('nextWarning').textContent='---';}
 var nextBrake=null;(currentRoute.brakes||[]).forEach(function(b){if(isAhead(b.km,currentKm,ks)){var dist=Math.abs(b.km-currentKm);if(!nextBrake||dist<nextBrake.dist){nextBrake={dist:dist,name:b.n};}}});
-if(nextBrake){document.getElementById('nextBrake').textContent=Math.round(nextBrake.dist*1000)+' м';if(nextBrake.dist<=0.3&&!notified.has('br_'+nextBrake.name)){notified.add('br_'+nextBrake.name);showToast('🛑 '+nextBrake.name,'brake');vibrate([300,100,300]);beep(600);}}else{document.getElementById('nextBrake').textContent='---';}
-if(winterEnabled){var nextWinter=null;var wb=WINTER_BRAKES[currentKey]||[];wb.forEach(function(b){if(isAhead(b.km,currentKm,ks)){var dist=Math.abs(b.km-currentKm);if(!nextWinter||dist<nextWinter.dist){nextWinter={dist:dist,loc:b.loc};}}});if(nextWinter){document.getElementById('nextWinter').textContent=nextWinter.loc+' / '+Math.round(nextWinter.dist*1000)+'м';if(nextWinter.dist<=0.5&&!notified.has('wb_'+nextWinter.loc)){notified.add('wb_'+nextWinter.loc);showToast('❄️ '+nextWinter.loc,'winter');vibrate([500,200,500]);beep(400);}}else{document.getElementById('nextWinter').textContent='---';}}else{document.getElementById('nextWinter').textContent='ВЫКЛ';}
+if(nextBrake){document.getElementById('nextBrake').textContent=fmtDist(nextBrake.dist*1000);if(nextBrake.dist<=0.3&&!notified.has('br_'+nextBrake.name)){notified.add('br_'+nextBrake.name);showToast('🛑 '+nextBrake.name,'brake');vibrate([300,100,300]);beep(600);}}else{document.getElementById('nextBrake').textContent='---';}
+if(winterEnabled){var nextWinter=null;var wb=WINTER_BRAKES[currentKey]||[];wb.forEach(function(b){if(isAhead(b.km,currentKm,ks)){var dist=Math.abs(b.km-currentKm);if(!nextWinter||dist<nextWinter.dist){nextWinter={dist:dist,loc:b.loc};}}});if(nextWinter){document.getElementById('nextWinter').textContent=nextWinter.loc+' / '+fmtDist(nextWinter.dist*1000);if(nextWinter.dist<=0.5&&!notified.has('wb_'+nextWinter.loc)){notified.add('wb_'+nextWinter.loc);showToast('❄️ '+nextWinter.loc,'winter');vibrate([500,200,500]);beep(400);}}else{document.getElementById('nextWinter').textContent='---';}}else{document.getElementById('nextWinter').textContent='ВЫКЛ';}
 var nextNeutral=null;var nk=NEUTRAL[currentKey]||[];nk.forEach(function(n){if(isAhead(n.km,currentKm,ks)){var dist=Math.abs(n.km-currentKm);if(!nextNeutral||dist<nextNeutral.dist){nextNeutral={dist:dist,type:n.t,km:n.km};}}});
 if(nextNeutral){var txt=nextNeutral.type==='panto'?'Опустить ТП':'Нейтраль';document.getElementById('nextNeutral').textContent=txt+' '+fmtKm(nextNeutral.km);if(nextNeutral.dist<=0.5&&!notified.has('n_'+nextNeutral.km)){notified.add('n_'+nextNeutral.km);showToast(txt+' — '+fmtKm(nextNeutral.km),'neutral');vibrate([400,150,400]);beep(500);}}else{document.getElementById('nextNeutral').textContent='---';}
 }
