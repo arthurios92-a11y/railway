@@ -9,78 +9,70 @@
 html,body{height:100%;overflow:hidden}
 body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:flex;flex-direction:column}
 #routeSelect{position:fixed;top:0;left:0;right:0;bottom:0;background:#0a0e17;z-index:3000;display:flex;flex-direction:column;justify-content:center;padding:20px}
-#routeSelect h2{text-align:center;margin-bottom:20px;font-size:22px;color:#4fc3f7}
-.route-btn{width:100%;padding:16px;margin-bottom:10px;border:1px solid #1e3a5f;border-radius:8px;font-size:16px;font-weight:600;color:#fff;background:#0d1b2a;cursor:pointer}
+#routeSelect h2{text-align:center;margin-bottom:20px;font-size:26px;color:#4fc3f7}
+.route-btn{width:100%;padding:18px;margin-bottom:12px;border:1px solid #1e3a5f;border-radius:10px;font-size:18px;font-weight:600;color:#fff;background:#0d1b2a;cursor:pointer}
 .route-btn:active{background:#1e3a5f}
 #mainContainer{display:none;height:100vh;flex-direction:column;padding:6px}
 
-/* Верхняя сетка 2x2 */
-.top-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1e3a5f;border:1px solid #1e3a5f;border-radius:8px;overflow:hidden;margin-bottom:6px;flex-shrink:0}
-.top-cell{background:#0a0e17;padding:10px 12px}
-.top-cell .label{color:#8899aa;font-size:12px;margin-bottom:4px}
-.top-cell .value{color:#fff;font-size:28px;font-weight:700}
-.top-cell .value.big{font-size:32px}
+.top-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1e3a5f;border:1px solid #1e3a5f;border-radius:10px;overflow:hidden;margin-bottom:6px;flex-shrink:0}
+.top-cell{background:#0a0e17;padding:12px 14px}
+.top-cell .label{color:#8899aa;font-size:14px;margin-bottom:4px}
+.top-cell .value{color:#fff;font-size:32px;font-weight:700}
 .top-cell .value.station{color:#4fc3f7}
 .top-cell .value.timer{color:#fff}
-.top-cell .sub{color:#4fc3f7;font-size:20px;font-weight:700;float:right}
+.top-cell .sub{color:#4fc3f7;font-size:22px;font-weight:700;float:right}
 
-/* Спидометр */
-.speedo-wrap{flex:1;background:#0a0e17;border:1px solid #1e3a5f;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-height:0;margin-bottom:6px}
+.speedo-wrap{flex:1;background:#0a0e17;border:1px solid #1e3a5f;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-height:0;margin-bottom:6px}
 .speedo-wrap svg{width:100%;height:auto;max-height:100%}
 .speedo-text{position:absolute;text-align:center;pointer-events:none}
-.speedo-text .cur{font-size:22px;font-weight:700;color:#fff}
-.speedo-text .lim{font-size:18px;color:#4fc3f7;font-weight:600}
-.speedo-text .sig{font-size:15px;color:#fff;margin-top:4px}
-.speedo-text .sig .green{color:#4caf50}
-.speedo-text .sig .yellow{color:#ffeb3b}
-.speedo-text .sig .red{color:#f44336}
+.speedo-text .cur{font-size:26px;font-weight:700;color:#fff}
+.speedo-text .lim{font-size:22px;color:#4fc3f7;font-weight:600;margin-top:4px}
+.speedo-text .sig{font-size:20px;color:#fff;margin-top:6px}
+.speedo-text .sig .type{color:#4caf50;font-weight:700}
 
-/* Нижняя сетка 2x2 */
-.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1e3a5f;border:1px solid #1e3a5f;border-radius:8px;overflow:hidden;margin-bottom:6px;flex-shrink:0}
-.bot-cell{background:#0a0e17;padding:10px 12px;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center}
-.bot-cell .label{color:#8899aa;font-size:12px}
-.bot-cell .value{color:#fff;font-size:14px;font-weight:600;margin-top:2px}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1e3a5f;border:1px solid #1e3a5f;border-radius:10px;overflow:hidden;margin-bottom:6px;flex-shrink:0}
+.bot-cell{background:#0a0e17;padding:12px 14px;text-align:center;min-height:50px;display:flex;flex-direction:column;justify-content:center}
+.bot-cell .label{color:#8899aa;font-size:14px}
+.bot-cell .value{color:#fff;font-size:18px;font-weight:600;margin-top:3px}
 .bot-cell .value.warn{color:#ffeb3b}
 .bot-cell .value.danger{color:#f44336}
 .bot-cell .value.neutral{color:#f44336}
 .bot-cell .value.winter{color:#4fc3f7}
 
-/* Кнопки внизу */
-.bottom-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex-shrink:0}
-.bottom-btns button{padding:14px;border:none;border-radius:8px;font-size:15px;font-weight:600;color:#fff;cursor:pointer;background:#0d1b2a;border:1px solid #1e3a5f}
+.bottom-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;flex-shrink:0}
+.bottom-btns button{padding:16px;border:none;border-radius:10px;font-size:17px;font-weight:700;color:#fff;cursor:pointer;background:#0d1b2a;border:1px solid #1e3a5f}
 .bottom-btns button:active{background:#1e3a5f}
-.bottom-btns .btn-back{background:#1e3a5f}
-.bottom-btns .btn-speeds{background:#0d1b2a}
+.bottom-btns .btn-start{background:#4caf50;border-color:#4caf50;color:#fff}
+.bottom-btns .btn-stop{background:#f44336;border-color:#f44336}
 
-/* Панели */
 #tempPanel,#speedsPanel{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#0a0e17;z-index:4000;padding:15px;overflow-y:auto}
-#tempPanel h2,#speedsPanel h2{color:#4fc3f7;margin-bottom:12px;text-align:center;font-size:18px}
-.temp-form{background:#0d1b2a;padding:10px;border-radius:6px;margin-bottom:10px;border:1px solid #1e3a5f}
-.temp-form label{display:block;color:#8899aa;font-size:11px;margin-bottom:2px;margin-top:8px}
-.temp-form input,.temp-form select,.temp-form textarea{width:100%;padding:8px;background:#0a0e17;border:1px solid #1e3a5f;border-radius:4px;color:#fff;font-size:13px}
-.temp-list{background:#0d1b2a;padding:8px;border-radius:6px;max-height:30vh;overflow-y:auto;border:1px solid #1e3a5f}
-.temp-item{background:#0a0e17;padding:8px;border-radius:4px;margin-bottom:6px;border-left:3px solid #ff9800}
-.temp-item .route{color:#4fc3f7;font-size:10px}.temp-item .km{color:#ff9800;font-weight:700;font-size:12px}.temp-item .speed{color:#f44336;font-weight:700;font-size:14px}.temp-item .reason{color:#8899aa;font-size:10px}
-.temp-item button{padding:4px 8px;font-size:10px;background:#f44336;margin-top:4px;border:none;border-radius:3px;color:#fff}
-.btn-close{background:#1e3a5f;margin-top:8px;width:100%;padding:12px;border:none;border-radius:6px;color:#fff;font-size:14px}
-.btn-clear{background:#f44336;margin-top:8px;width:100%;padding:12px;border:none;border-radius:6px;color:#fff;font-size:14px}
-.btn-add{background:#4caf50;color:#000;margin-top:8px;width:100%;padding:12px;border:none;border-radius:6px;font-size:14px;font-weight:700}
-.winter-toggle{background:#0d1b2a;padding:10px;border-radius:6px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;border:1px solid #4fc3f7}
-.winter-toggle label{color:#4fc3f7;font-size:13px}
-.toggle-switch{position:relative;width:50px;height:26px}.toggle-switch input{opacity:0;width:0;height:0}
-.toggle-slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#1e3a5f;border-radius:26px;transition:0.3s}
-.toggle-slider:before{position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:0.3s}
+#tempPanel h2,#speedsPanel h2{color:#4fc3f7;margin-bottom:12px;text-align:center;font-size:20px}
+.temp-form{background:#0d1b2a;padding:12px;border-radius:8px;margin-bottom:12px;border:1px solid #1e3a5f}
+.temp-form label{display:block;color:#8899aa;font-size:13px;margin-bottom:3px;margin-top:10px}
+.temp-form input,.temp-form select,.temp-form textarea{width:100%;padding:10px;background:#0a0e17;border:1px solid #1e3a5f;border-radius:6px;color:#fff;font-size:15px}
+.temp-list{background:#0d1b2a;padding:10px;border-radius:8px;max-height:30vh;overflow-y:auto;border:1px solid #1e3a5f}
+.temp-item{background:#0a0e17;padding:10px;border-radius:6px;margin-bottom:8px;border-left:3px solid #ff9800}
+.temp-item .route{color:#4fc3f7;font-size:12px}.temp-item .km{color:#ff9800;font-weight:700;font-size:14px}.temp-item .speed{color:#f44336;font-weight:700;font-size:16px}.temp-item .reason{color:#8899aa;font-size:12px}
+.temp-item button{padding:6px 10px;font-size:12px;background:#f44336;margin-top:6px;border:none;border-radius:4px;color:#fff}
+.btn-close{background:#1e3a5f;margin-top:10px;width:100%;padding:14px;border:none;border-radius:8px;color:#fff;font-size:16px}
+.btn-clear{background:#f44336;margin-top:10px;width:100%;padding:14px;border:none;border-radius:8px;color:#fff;font-size:16px}
+.btn-add{background:#4caf50;color:#fff;margin-top:10px;width:100%;padding:14px;border:none;border-radius:8px;font-size:16px;font-weight:700}
+.winter-toggle{background:#0d1b2a;padding:12px;border-radius:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;border:1px solid #4fc3f7}
+.winter-toggle label{color:#4fc3f7;font-size:15px}
+.toggle-switch{position:relative;width:54px;height:28px}.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#1e3a5f;border-radius:28px;transition:0.3s}
+.toggle-slider:before{position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:0.3s}
 .toggle-switch input:checked+.toggle-slider{background:#4fc3f7}
-.toggle-switch input:checked+.toggle-slider:before{transform:translateX(24px)}
-.speeds-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:10px}
-.speeds-table th,.speeds-table td{border:1px solid #1e3a5f;padding:4px;text-align:center}
-.speeds-table th{background:#0d1b2a;color:#4fc3f7}
-.speeds-table td{background:#0a0e17}
+.toggle-switch input:checked+.toggle-slider:before{transform:translateX(26px)}
+.speeds-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.speeds-table th,.speeds-table td{border:1px solid #1e3a5f;padding:6px;text-align:center}
+.speeds-table th{background:#0d1b2a;color:#4fc3f7;font-size:14px}
+.speeds-table td{background:#0a0e17;font-size:13px}
 .speeds-table tr.highlight td{background:#1a1a00;color:#ffeb3b}
-.speed-mode{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
-.speed-mode button{flex:1;max-width:120px;background:#0d1b2a;border:1px solid #1e3a5f;color:#fff;padding:10px;border-radius:6px;font-size:14px}
+.speed-mode{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
+.speed-mode button{flex:1;max-width:140px;background:#0d1b2a;border:1px solid #1e3a5f;color:#fff;padding:12px;border-radius:8px;font-size:16px}
 .speed-mode button.active{background:#1e3a5f;border-color:#4fc3f7}
-#toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#0d1b2a;color:#fff;padding:12px 18px;border-radius:16px;font-size:13px;font-weight:700;z-index:5000;display:none;border:2px solid #1e3a5f;text-align:center;max-width:90%}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#0d1b2a;color:#fff;padding:14px 20px;border-radius:18px;font-size:15px;font-weight:700;z-index:5000;display:none;border:2px solid #1e3a5f;text-align:center;max-width:90%}
 #toast.show{display:block;animation:fadeIn 0.3s}
 #toast.neutral{border-color:#f44336;background:#300}#toast.brake{border-color:#9c27b0;background:#303}#toast.speed{border-color:#f44336;background:#300}#toast.station{border-color:#4fc3f7;background:#033}#toast.winter{border-color:#4fc3f7;background:#033}#toast.temp{border-color:#ff9800;background:#320}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -97,14 +89,12 @@ body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:
 <button class="route-btn" onclick="selectRoute('orsh-gom')">ОРША → ГОМЕЛЬ</button>
 </div>
 <div id="mainContainer">
-<!-- Верхняя сетка -->
 <div class="top-grid">
-<div class="top-cell"><div class="label">текущий км</div><div class="value big" id="currentKm">---</div></div>
+<div class="top-cell"><div class="label">текущий км</div><div class="value" id="currentKm">---</div></div>
 <div class="top-cell"><div class="label">след. станция, расстояние до цели</div><div class="value station" id="nextStation">---<span class="sub" id="stationDist">---</span></div></div>
 <div class="top-cell"><div class="label">станция</div><div class="value" id="lastStation">---</div></div>
 <div class="top-cell"><div class="label">время стоянки</div><div class="value timer" id="timerValue">00:00</div></div>
 </div>
-<!-- Спидометр -->
 <div class="speedo-wrap">
 <svg viewBox="0 0 300 200" id="speedSvg" style="width:100%;height:auto">
 <defs>
@@ -115,36 +105,30 @@ body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:
 <stop offset="100%" stop-color="#f44336"/>
 </linearGradient>
 </defs>
-<!-- Фоновая дуга -->
-<path id="bgArc" d="" fill="none" stroke="#1e3a5f" stroke-width="14" stroke-linecap="round"/>
-<!-- Цветная дуга -->
-<path id="colArc" d="" fill="none" stroke="url(#arcGrad)" stroke-width="14" stroke-linecap="round"/>
-<!-- Деления и цифры -->
+<path id="bgArc" d="" fill="none" stroke="#1e3a5f" stroke-width="16" stroke-linecap="round"/>
+<path id="colArc" d="" fill="none" stroke="url(#arcGrad)" stroke-width="16" stroke-linecap="round"/>
 <g id="ticks"></g>
-<g id="numbers" font-family="sans-serif" font-size="13" fill="#8899aa" text-anchor="middle" font-weight="600"></g>
-<!-- Красная метка допустимой скорости -->
-<circle id="redMark" cx="0" cy="0" r="6" fill="#f44336" stroke="#fff" stroke-width="2"/>
-<!-- Стрелка текущей скорости -->
-<line id="needle" x1="150" y1="170" x2="150" y2="170" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-<circle cx="150" cy="170" r="8" fill="#4fc3f7" stroke="#fff" stroke-width="2"/>
+<g id="numbers" font-family="sans-serif" font-size="14" fill="#8899aa" text-anchor="middle" font-weight="600"></g>
+<circle id="redMark" cx="0" cy="0" r="8" fill="#f44336" stroke="#fff" stroke-width="2"/>
+<line id="needle" x1="150" y1="170" x2="150" y2="170" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<circle cx="150" cy="170" r="10" fill="#4fc3f7" stroke="#fff" stroke-width="2"/>
 </svg>
-<div class="speedo-text" style="bottom:18%;left:50%;transform:translateX(-50%)">
+<div class="speedo-text" style="bottom:16%;left:50%;transform:translateX(-50%)">
 <div class="cur" id="speedText">скорость: 0 км/ч</div>
 <div class="lim" id="limitText">допустимая скорость: 120 км/ч</div>
-<div class="sig" id="sigText">впереди светофор: <span class="green">зелёный</span></div>
+<div class="sig" id="sigText">впереди светофор: <span class="type">---</span></div>
 </div>
 </div>
-<!-- Нижняя сетка -->
 <div class="bottom-grid">
-<div class="bot-cell"><div><div class="label">огранич. скорости</div><div class="value warn" id="nextWarning">---</div></div></div>
-<div class="bot-cell"><div><div class="label">нейтраль</div><div class="value neutral" id="nextNeutral">---</div></div></div>
-<div class="bot-cell"><div><div class="label">проверка тормозов</div><div class="value danger" id="nextBrake">---</div></div></div>
-<div class="bot-cell"><div><div class="label">зимняя проверка</div><div class="value winter" id="nextWinter">---</div></div></div>
+<div class="bot-cell"><div class="label">огранич. скорости</div><div class="value warn" id="nextWarning">---</div></div>
+<div class="bot-cell"><div class="label">нейтраль</div><div class="value neutral" id="nextNeutral">---</div></div>
+<div class="bot-cell"><div class="label">проверка тормозов</div><div class="value danger" id="nextBrake">---</div></div>
+<div class="bot-cell"><div class="label">зимняя проверка</div><div class="value winter" id="nextWinter">---</div></div>
 </div>
-<!-- Кнопки -->
 <div class="bottom-btns">
-<button class="btn-back" onclick="goBack()">◀ назад</button>
-<button class="btn-speeds" onclick="openSpeedsPanel()">📋 выписка скоростей по участку</button>
+<button onclick="goBack()">◀ назад</button>
+<button class="btn-start" id="startBtn" onclick="toggleStart()">▶ СТАРТ</button>
+<button onclick="openSpeedsPanel()">📋 выписка</button>
 </div>
 </div>
 <div id="tempPanel">
@@ -184,23 +168,22 @@ var MAX_SPEED=160;var currentSpeed=0,displaySpeed=0;var currentLimit=120,display
 var CX=150,CY=170,R=130;
 function initSpeedometer(){
 var ticksG=document.getElementById('ticks');var numsG=document.getElementById('numbers');
-var startA=Math.PI,endA=0;
-var bgPath='M '+(CX-R*Math.cos(0))+' '+(CY-R*Math.sin(0))+' A '+R+' '+R+' 0 0 0 '+(CX-R*Math.cos(Math.PI))+' '+(CY-R*Math.sin(Math.PI));
+var bgPath='M '+(CX+R)+' '+CY+' A '+R+' '+R+' 0 0 0 '+(CX-R)+' '+CY;
 document.getElementById('bgArc').setAttribute('d',bgPath);
 document.getElementById('colArc').setAttribute('d',bgPath);
 for(var i=0;i<=MAX_SPEED;i+=10){
 var angle=Math.PI-(i/MAX_SPEED)*Math.PI;
-var x1=CX+(R-15)*Math.cos(angle);var y1=CY-(R-15)*Math.sin(angle);
-var x2=CX+(R-5)*Math.cos(angle);var y2=CY-(R-5)*Math.sin(angle);
-var xn=CX+(R-28)*Math.cos(angle);var yn=CY-(R-28)*Math.sin(angle);
+var x1=CX+(R-18)*Math.cos(angle);var y1=CY-(R-18)*Math.sin(angle);
+var x2=CX+(R-6)*Math.cos(angle);var y2=CY-(R-6)*Math.sin(angle);
+var xn=CX+(R-32)*Math.cos(angle);var yn=CY-(R-32)*Math.sin(angle);
 var line=document.createElementNS('http://www.w3.org/2000/svg','line');
 line.setAttribute('x1',x1);line.setAttribute('y1',y1);line.setAttribute('x2',x2);line.setAttribute('y2',y2);
-line.setAttribute('stroke',i%20===0?'#fff':'#8899aa');line.setAttribute('stroke-width',i%20===0?2:1);
+line.setAttribute('stroke',i%20===0?'#fff':'#8899aa');line.setAttribute('stroke-width',i%20===0?3:1);
 ticksG.appendChild(line);
-if(i%10===0){var txt=document.createElementNS('http://www.w3.org/2000/svg','text');txt.setAttribute('x',xn);txt.setAttribute('y',yn+4);txt.textContent=i;numsG.appendChild(txt);}
+if(i%10===0){var txt=document.createElementNS('http://www.w3.org/2000/svg','text');txt.setAttribute('x',xn);txt.setAttribute('y',yn+5);txt.textContent=i;numsG.appendChild(txt);}
 }
 }
-function speedToXY(speed){var s=Math.max(0,Math.min(speed,MAX_SPEED));var angle=Math.PI-(s/MAX_SPEED)*Math.PI;return {x:CX+(R-5)*Math.cos(angle),y:CY-(R-5)*Math.sin(angle)};}
+function speedToXY(speed){var s=Math.max(0,Math.min(speed,MAX_SPEED));var angle=Math.PI-(s/MAX_SPEED)*Math.PI;return {x:CX+(R-6)*Math.cos(angle),y:CY-(R-6)*Math.sin(angle)};}
 function animateSpeedometer(){
 var ds=currentSpeed-displaySpeed;var dl=currentLimit-displayLimit;
 if(Math.abs(ds)>0.5)displaySpeed+=ds*0.15;else displaySpeed=currentSpeed;
@@ -224,21 +207,38 @@ function isAhead(objKm,currentKm,ks){if(ks[1]<ks[0]){return objKm<currentKm;}els
 var stopTimerStart=null,stopTimerInterval=null;
 function startStopTimer(stationName){if(stopTimerInterval)return;stopTimerStart=Date.now();stopTimerInterval=setInterval(function(){var elapsed=Math.floor((Date.now()-stopTimerStart)/1000);var m=Math.floor(elapsed/60),s=elapsed%60;document.getElementById('timerValue').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;},1000);}
 function stopStopTimer(){if(stopTimerInterval){clearInterval(stopTimerInterval);stopTimerInterval=null;}document.getElementById('timerValue').textContent='00:00';}
-var currentRoute=null,currentKey=null,watchId=null,la=null,lo=null;var notified=new Set();var trackCumCache={};var stoppedAtStation=null,stoppedSince=null;var lastStationName='';
-function selectRoute(key){currentKey=key;currentRoute=routes[key];document.getElementById('routeSelect').style.display='none';document.getElementById('mainContainer').style.display='flex';var pts=TRACKS[key];var cum=pts?buildCum(pts):null;var ks=currentRoute.km;trackCumCache[key]={pts:pts,cum:cum};updateTempCount();document.getElementById('winterToggle').checked=winterEnabled;currentLimit=currentRoute.limit;displayLimit=currentRoute.limit;lastStationName='';showToast('✅ '+currentRoute.name,'station');}
-function goBack(){if(watchId){navigator.geolocation.clearWatch(watchId);watchId=null;}document.getElementById('mainContainer').style.display='none';document.getElementById('routeSelect').style.display='flex';currentSpeed=0;currentLimit=120;displayLimit=120;notified.clear();stopStopTimer();}
-function start(){if(!navigator.geolocation){alert('Нет GPS');return;}watchId=navigator.geolocation.watchPosition(ok,bad,{enableHighAccuracy:true,timeout:20000,maximumAge:0});}
+var currentRoute=null,currentKey=null,watchId=null,la=null,lo=null;var notified=new Set();var trackCumCache={};var stoppedAtStation=null,stoppedSince=null;var lastStationName='';var gpsStarted=false;
+function selectRoute(key){currentKey=key;currentRoute=routes[key];document.getElementById('routeSelect').style.display='none';document.getElementById('mainContainer').style.display='flex';var pts=TRACKS[key];var cum=pts?buildCum(pts):null;var ks=currentRoute.km;trackCumCache[key]={pts:pts,cum:cum};updateTempCount();document.getElementById('winterToggle').checked=winterEnabled;currentLimit=currentRoute.limit;displayLimit=currentRoute.limit;lastStationName='';gpsStarted=false;document.getElementById('startBtn').textContent='▶ СТАРТ';document.getElementById('startBtn').className='btn-start';showToast('✅ '+currentRoute.name,'station');}
+function goBack(){if(watchId){navigator.geolocation.clearWatch(watchId);watchId=null;}gpsStarted=false;document.getElementById('mainContainer').style.display='none';document.getElementById('routeSelect').style.display='flex';currentSpeed=0;currentLimit=120;displayLimit=120;notified.clear();stopStopTimer();}
+function toggleStart(){if(!gpsStarted){start();}else{stop();}}
+function start(){if(!navigator.geolocation){alert('Нет GPS');return;}watchId=navigator.geolocation.watchPosition(ok,bad,{enableHighAccuracy:true,timeout:20000,maximumAge:0});gpsStarted=true;document.getElementById('startBtn').textContent='⏹ СТОП';document.getElementById('startBtn').className='btn-stop';}
 function ok(p){la=p.coords.latitude;lo=p.coords.longitude;var s=p.coords.speed?p.coords.speed*3.6:0;currentSpeed=s;checkStopTimer(s);updateAll();}
 function bad(e){if(e.code==1)alert('Доступ запрещён');}
 function checkStopTimer(speed){if(!currentRoute)return;var tc=trackCumCache[currentKey];if(!tc||!tc.pts||!tc.cum)return;var currentKm=getCurrentKm(tc.pts,tc.cum,currentRoute.km,la,lo);if(currentKm===null)return;var nearestSt=null,nearestDist=1e9;currentRoute.stations.forEach(function(s){var dist=Math.abs(s.km-currentKm);if(dist<nearestDist){nearestDist=dist;nearestSt=s;}});if(speed<2&&nearestDist<1.5){if(!stoppedAtStation||stoppedAtStation!==nearestSt.n){stoppedAtStation=nearestSt.n;stoppedSince=Date.now();startStopTimer(nearestSt.n);}}else if(speed>=5){if(stoppedAtStation){var elapsed=Math.floor((Date.now()-stoppedSince)/1000);if(elapsed>30){showToast('⏱️ '+stoppedAtStation+': '+Math.floor(elapsed/60)+' мин','station');}}stoppedAtStation=null;stoppedSince=null;stopStopTimer();}}
+function getSigTypeName(type){
+if(type==='entry')return 'ВХОД';
+if(type==='exit')return 'ВЫХОД';
+if(type==='route')return 'МАРШР';
+if(type==='warning')return 'ПРЕДУПР';
+if(type==='also')return 'ЗНАК';
+return 'ПРОХОД';
+}
 function updateAll(){if(!la||!currentKey)return;var tc=trackCumCache[currentKey];if(!tc||!tc.pts||!tc.cum)return;var currentKm=getCurrentKm(tc.pts,tc.cum,currentRoute.km,la,lo);if(currentKm===null)return;var ks=currentRoute.km;
-document.getElementById('currentKm').textContent=fmtKm(currentKm).replace('км',',').replace('пк','')+' км';
+var kmStr=fmtKm(currentKm);
+document.getElementById('currentKm').textContent=kmStr;
 var nextSt=null,nextStDist=1e9;currentRoute.stations.forEach(function(s){if(isAhead(s.km,currentKm,ks)){var dist=Math.abs(s.km-currentKm);if(dist<nextStDist){nextStDist=dist;nextSt=s;}}});
-if(nextSt){document.getElementById('nextStation').innerHTML=nextSt.n+'<span class="sub">'+(nextStDist>1?Math.round(nextStDist)+' км':Math.round(nextStDist*1000)+' м')+'</span>';document.getElementById('stationDist').textContent='';if(nextStDist<=2&&!notified.has('st_'+nextSt.n)){notified.add('st_'+nextSt.n);showToast('🚉 '+nextSt.n,'station');vibrate([200,100,200]);beep(700);}}else{document.getElementById('nextStation').innerHTML='КОНЕЦ<span class="sub">---</span>';}
+if(nextSt){document.getElementById('nextStation').innerHTML=nextSt.n+'<span class="sub">'+(nextStDist>1?Math.round(nextStDist*10)/10+' км':Math.round(nextStDist*1000)+' м')+'</span>';if(nextStDist<=2&&!notified.has('st_'+nextSt.n)){notified.add('st_'+nextSt.n);showToast('🚉 '+nextSt.n,'station');vibrate([200,100,200]);beep(700);}}else{document.getElementById('nextStation').innerHTML='КОНЕЦ<span class="sub">---</span>';}
 var sigList=currentRoute.sig||[];var lastPassed=null,nextSig=null;for(var i=0;i<sigList.length;i++){var s=sigList[i];if(!isAhead(s.km,currentKm,ks)&&Math.abs(s.km-currentKm)>0.05){lastPassed=s;}else if(isAhead(s.km,currentKm,ks)&&!nextSig){nextSig=s;}}
-var sigColor='green',sigText='зелёный';
-if(nextSig){if(nextSig.type==='entry'){sigColor='yellow';sigText='жёлтый (входной)';}else if(nextSig.type==='exit'){sigColor='green';sigText='зелёный (выходной)';}else if(nextSig.type==='route'){sigColor='green';sigText='маршрутный';}else if(nextSig.type==='warning'){sigColor='yellow';sigText='предупредительный';}else{sigColor='green';sigText='зелёный';}}
-document.getElementById('sigText').innerHTML='впереди светофор: <span class="'+sigColor+'">'+sigText+'</span>';
+var sigTypeText='---';
+if(nextSig){
+var typeName=getSigTypeName(nextSig.type);
+if(nextSig.type==='also'){
+sigTypeText='ЗНАК '+nextSig.n.replace('Знак ','');
+}else{
+sigTypeText=typeName+' '+nextSig.n;
+}
+}
+document.getElementById('sigText').innerHTML='впереди светофор: <span class="type">'+sigTypeText+'</span>';
 if(lastPassed){lastStationName=lastPassed.station||lastStationName;}
 if(lastStationName){document.getElementById('lastStation').textContent=lastStationName;}
 var nextWarn=null;(currentRoute.warnings||[]).forEach(function(w){if(isAhead(w.km,currentKm,ks)){var dist=Math.abs(w.km-currentKm);if(!nextWarn||dist<nextWarn.dist){nextWarn={dist:dist,lim:w.lim,name:w.n};}}});
@@ -249,7 +249,7 @@ if(winterEnabled){var nextWinter=null;var wb=WINTER_BRAKES[currentKey]||[];wb.fo
 var nextNeutral=null;var nk=NEUTRAL[currentKey]||[];nk.forEach(function(n){if(isAhead(n.km,currentKm,ks)){var dist=Math.abs(n.km-currentKm);if(!nextNeutral||dist<nextNeutral.dist){nextNeutral={dist:dist,type:n.t,km:n.km};}}});
 if(nextNeutral){var txt=nextNeutral.type==='panto'?'Опустить ТП':'Нейтраль';document.getElementById('nextNeutral').textContent=txt+' '+fmtKm(nextNeutral.km);if(nextNeutral.dist<=0.5&&!notified.has('n_'+nextNeutral.km)){notified.add('n_'+nextNeutral.km);showToast(txt+' — '+fmtKm(nextNeutral.km),'neutral');vibrate([400,150,400]);beep(500);}}else{document.getElementById('nextNeutral').textContent='---';}
 }
-function stop(){if(watchId){navigator.geolocation.clearWatch(watchId);watchId=null;}currentSpeed=0;currentLimit=currentRoute?currentRoute.limit:120;notified.clear();stopStopTimer();}
+function stop(){if(watchId){navigator.geolocation.clearWatch(watchId);watchId=null;}gpsStarted=false;document.getElementById('startBtn').textContent='▶ СТАРТ';document.getElementById('startBtn').className='btn-start';currentSpeed=0;currentLimit=currentRoute?currentRoute.limit:120;notified.clear();stopStopTimer();}
 function openTempPanel(){document.getElementById('tempPanel').style.display='block';renderTempList();}
 function closeTempPanel(){document.getElementById('tempPanel').style.display='none';}
 function addTempRestriction(){var route=document.getElementById('tempRoute').value;var km1=parseFloat(document.getElementById('tempKm1').value);var km2=parseFloat(document.getElementById('tempKm2').value);var speed=parseInt(document.getElementById('tempSpeed').value);var reason=document.getElementById('tempReason').value||'временное ограничение';if(isNaN(km1)||isNaN(km2)||isNaN(speed)){showToast('⚠️ Заполните все поля','speed');return;}tempRestrictions.push({id:Date.now(),route:route,fromKm:km1,toKm:km2,speed:speed,reason:reason});saveTempRestrictions();document.getElementById('tempKm1').value='';document.getElementById('tempKm2').value='';document.getElementById('tempSpeed').value='';document.getElementById('tempReason').value='';renderTempList();showToast('✅ Добавлено','temp');}
@@ -260,8 +260,6 @@ function toggleWinter(){winterEnabled=document.getElementById('winterToggle').ch
 function openSpeedsPanel(){document.getElementById('speedsPanel').style.display='block';showSpeeds(speedsMode);}
 function closeSpeedsPanel(){document.getElementById('speedsPanel').style.display='none';}
 function showSpeeds(mode){speedsMode=mode;document.getElementById('btnPass').className=mode==='pass'?'active':'';document.getElementById('btnFreight').className=mode==='freight'?'active':'';var data=SPEEDS_DATA[currentKey];if(!data){document.getElementById('speedsContent').innerHTML='<div style="text-align:center;color:#8899aa;padding:20px">Таблица скоростей для этого маршрута ещё не заполнена</div>';return;}var html='<table class="speeds-table"><thead><tr><th>УЧАСТОК</th><th>КМ+ПК</th><th>'+(mode==='pass'?'ПАСС':'ГРУЗ')+'</th><th>ПРИМ.</th></tr></thead><tbody>';data.forEach(function(row){var cls=row.note.indexOf('КРИВ')>=0||row.note.indexOf('МОСТ')>=0?' class="highlight"':'';var val=mode==='pass'?row.pass:row.freight;html+='<tr'+cls+'><td><b>'+row.s+'</b></td><td>'+row.km+'</td><td>'+val+'</td><td>'+row.note+'</td></tr>';});html+='</tbody></table>';document.getElementById('speedsContent').innerHTML=html;}
-document.getElementById('winterBtn')&&document.getElementById('winterBtn').addEventListener('click',function(){winterEnabled=!winterEnabled;document.getElementById('winterToggle').checked=winterEnabled;saveWinterState();showToast(winterEnabled?'❄️ ВКЛ':'❄️ ВЫКЛ','winter');vibrate([100,50,100]);});
-document.getElementById('tempBtn')&&document.getElementById('tempBtn').addEventListener('click',openTempPanel);
 loadTempRestrictions();initSpeedometer();animateSpeedometer();
 </script>
 </body>
