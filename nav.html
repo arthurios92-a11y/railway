@@ -40,13 +40,14 @@ body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:
 .bot-cell .value.danger{color:#f44336}
 .bot-cell .value.neutral{color:#f44336}
 .bot-cell .value.winter{color:#4fc3f7}
-.bottom-btns{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:5px;flex-shrink:0}
-.bottom-btns button{padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;background:#0d1b2a;border:1px solid #1e3a5f}
+.bottom-btns{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:4px;flex-shrink:0}
+.bottom-btns button{padding:12px 4px;border:none;border-radius:10px;font-size:14px;font-weight:700;color:#fff;cursor:pointer;background:#0d1b2a;border:1px solid #1e3a5f;line-height:1.1}
 .bottom-btns button:active{background:#1e3a5f}
 .bottom-btns .btn-start{background:#4caf50;border-color:#4caf50}
 .bottom-btns .btn-stop{background:#f44336;border-color:#f44336}
 .bottom-btns .btn-pin{background:#2196f3;border-color:#2196f3}
 .bottom-btns .btn-sig{background:#9c27b0;border-color:#9c27b0}
+.bottom-btns .btn-list{background:#607d8b;border-color:#607d8b}
 #warnPanel,#speedsPanel{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#0a0e17;z-index:4000;padding:15px;overflow-y:auto}
 #warnPanel h2,#speedsPanel h2{color:#ff9800;margin-bottom:12px;text-align:center;font-size:22px}
 .wform{background:#0d1b2a;padding:12px;border-radius:8px;margin-bottom:12px;border:1px solid #1e3a5f}
@@ -123,10 +124,11 @@ body{font-family:-apple-system,sans-serif;background:#0a0e17;color:#fff;display:
 <div class="bot-cell"><div class="label">зимняя проверка</div><div class="value winter" id="nextWinter">---</div></div>
 </div>
 <div class="bottom-btns">
-<button onclick="goBack()">◀ назад</button>
-<button class="btn-start" id="startBtn" onclick="toggleStart()">▶ СТАРТ</button>
-<button class="btn-pin" onclick="pinToStation()">📍 станция</button>
-<button class="btn-sig" onclick="pinToSignal()">📍 объект</button>
+<button onclick="goBack()">◀<br>назад</button>
+<button class="btn-start" id="startBtn" onclick="toggleStart()">▶<br>СТАРТ</button>
+<button class="btn-pin" id="pinBtn" onclick="pinToStation()">📍<br>станция</button>
+<button class="btn-sig" onclick="pinToSignal()">🎯<br>объект</button>
+<button class="btn-list" onclick="openSpeedsPanel()">📋<br>выписка</button>
 </div>
 </div>
 <div id="warnPanel">
@@ -552,6 +554,7 @@ var currentRoute=null,currentKey=null,watchId=null,la=null,lo=null;
 var notified=new Set();var gpsStarted=false;
 var stoppedAtStation=null,stoppedSince=null,stopTimerInterval=null;
 var lastNextSig=null;
+var pinLongPressTimer=null;
 
 function selectRoute(key){
   currentKey=key;currentRoute=routes[key];
@@ -563,13 +566,13 @@ function selectRoute(key){
   document.getElementById('winterToggle').checked=winterEnabled;
   currentLimit=currentRoute.limit;displayLimit=currentLimit;
   gpsStarted=false;
-  document.getElementById('startBtn').textContent='▶ СТАРТ';
+  document.getElementById('startBtn').textContent='▶\nСТАРТ';
   document.getElementById('startBtn').className='btn-start';
   showToast('✅ '+currentRoute.name,'station');
 }
 function goBack(){stopGps();document.getElementById('mainContainer').style.display='none';document.getElementById('routeSelect').style.display='flex';currentSpeed=0;notified.clear();}
-function toggleStart(){if(!gpsStarted){if(!navigator.geolocation){alert('Нет GPS');return;}watchId=navigator.geolocation.watchPosition(onOk,onErr,{enableHighAccuracy:true,timeout:10000,maximumAge:0});gpsStarted=true;document.getElementById('startBtn').textContent='⏹ СТОП';document.getElementById('startBtn').className='btn-stop';}else{stopGps();}}
-function stopGps(){if(watchId){navigator.geolocation.clearWatch(watchId);watchId=null;}gpsStarted=false;var b=document.getElementById('startBtn');b.textContent='▶ СТАРТ';b.className='btn-start';}
+function toggleStart(){if(!gpsStarted){if(!navigator.geolocation){alert('Нет GPS');return;}watchId=navigator.geolocation.watchPosition(onOk,onErr,{enableHighAccuracy:true,timeout:10000,maximumAge:0});gpsStarted=true;document.getElementById('startBtn').textContent='⏹\nСТОП';document.getElementById('startBtn').className='btn-stop';}else{stopGps();}}
+function stopGps(){if(watchId){navigator.geolocation.clearWatch(watchId);watchId=null;}gpsStarted=false;var b=document.getElementById('startBtn');b.textContent='▶\nСТАРТ';b.className='btn-start';}
 function onErr(e){if(e.code==1)alert('Доступ запрещён');}
 function onOk(p){
   la=p.coords.latitude;lo=p.coords.longitude;
@@ -580,21 +583,14 @@ function onOk(p){
 }
 
 function checkStopTimer(speed,km){
-  // Ищем ближайшую станцию по индексу
   var curIdx=-1,curDist=1e9;
   for(var i=0;i<currentRoute.stations.length;i++){
     var d=Math.abs(currentRoute.stations[i].km-km);
     if(d<curDist){curDist=d;curIdx=i;}
   }
-  var ks=currentRoute.km;
   var ns=null,nd=1e9;
-  if(ks[1]<ks[0]){ // км убывает (lun-gom)
-    if(curIdx>0){ns=currentRoute.stations[curIdx-1];nd=Math.abs(ns.km-km);}
-  }else{ // км возрастает (gom-lun и другие)
-    if(curIdx<currentRoute.stations.length-1){ns=currentRoute.stations[curIdx+1];nd=Math.abs(ns.km-km);}
-  }
-  // Если расстояние нереально большое (>50 км) — прыжок шкалы, не показываем
-  if(nd>50){ns=null;nd=1e9;}
+  if(curIdx<currentRoute.stations.length-1){ns=currentRoute.stations[curIdx+1];nd=Math.abs(ns.km-km);}
+  if(nd>100){ns=null;nd=1e9;}
   
   if(speed<2&&curDist<1.5){
     if(!stoppedAtStation||stoppedAtStation!==currentRoute.stations[curIdx].n){
@@ -615,20 +611,14 @@ function updateAll(km){
   var ks=currentRoute.km;
   document.getElementById('currentKm').textContent=fmtKm(km);
 
-  // Следующая станция — по индексу, а не по сравнению км
   var curIdx=-1,curDist=1e9;
   for(var i=0;i<currentRoute.stations.length;i++){
     var d=Math.abs(currentRoute.stations[i].km-km);
     if(d<curDist){curDist=d;curIdx=i;}
   }
   var ns=null,nd=1e9;
-  if(ks[1]<ks[0]){ // км убывает
-    if(curIdx>0){ns=currentRoute.stations[curIdx-1];nd=Math.abs(ns.km-km);}
-  }else{ // км возрастает
-    if(curIdx<currentRoute.stations.length-1){ns=currentRoute.stations[curIdx+1];nd=Math.abs(ns.km-km);}
-  }
-  // Если расстояние нереально большое (>50 км) — прыжок шкалы
-  if(nd>50){ns=null;nd=1e9;}
+  if(curIdx<currentRoute.stations.length-1){ns=currentRoute.stations[curIdx+1];nd=Math.abs(ns.km-km);}
+  if(nd>100){ns=null;nd=1e9;}
   
   document.getElementById('nextStation').innerHTML=(ns?ns.n:'КОНЕЦ')+'<span class="sub">'+(ns?fmtDist(nd*1000):'---')+'</span>';
   if(ns&&nd<=2&&!notified.has('st_'+ns.n)){notified.add('st_'+ns.n);showToast('🚉 '+ns.n,'station');vibrate([200,100,200]);beep(700);}
@@ -640,7 +630,6 @@ function updateAll(km){
   if(nextS){txt=nextS.type==='also'?nextS.n:(sigName(nextS.type)+' '+nextS.n);}
   document.getElementById('sigTypeText').textContent=txt;
 
-  // Действующие предупреждения
   var nw=null;
   activeWarnings.forEach(function(w){
     var a=Math.min(w.fromKm,w.toKm),b=Math.max(w.fromKm,w.toKm);
@@ -666,7 +655,6 @@ function updateAll(km){
   }else{document.getElementById('nextWarning').textContent='---';}
   currentLimit=lim;
 
-  // Проба тормозов — только Лунинец/Калинковичи
   var nextB=null;
   (currentRoute.brakes||[]).forEach(function(b){if(isAhead(b.km,km,ks)){var d=Math.abs(b.km-km);if(d<=2&&(!nextB||d<nextB.d))nextB={km:b.km,speed:b.speed,d:d};}});
   if(nextB){
@@ -674,7 +662,6 @@ function updateAll(km){
     if(!notified.has('br_'+nextB.km)){notified.add('br_'+nextB.km);showToast('🛑 Проверка тормозов '+fmtKm(nextB.km)+' с '+nextB.speed+' км/ч','brake');vibrate([300,100,300]);beep(600);}
   }else{document.getElementById('nextBrake').textContent='---';}
 
-  // Зимние — только Лунинец↔Гомель
   var isLG=(currentKey==='lun-gom'||currentKey==='gom-lun');
   if(isLG&&winterEnabled){
     var nw2=null;
